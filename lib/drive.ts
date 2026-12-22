@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { Readable } from "stream";
 import { google, drive_v3 } from "googleapis";
 
 const TOKENS_FILE_PATH = path.join(process.cwd(), ".tokens.json");
@@ -160,6 +161,38 @@ export async function uploadJson<T = unknown>(
 
   if (!res.data.id || !res.data.name) {
     throw new Error("Gagal mengunggah file JSON ke Google Drive.");
+  }
+
+  return {
+    id: res.data.id,
+    name: res.data.name,
+    modifiedTime: res.data.modifiedTime,
+  };
+}
+
+export async function uploadBinaryFile(
+  fileName: string,
+  mimeType: string,
+  buffer: Buffer
+): Promise<DriveFileSummary> {
+  const drive = getDriveClient();
+  const folderId = getFolderId();
+
+  const res = await drive.files.create({
+    requestBody: {
+      name: fileName,
+      mimeType,
+      parents: [folderId],
+    },
+    media: {
+      mimeType,
+      body: Readable.from(buffer),
+    },
+    fields: "id, name, modifiedTime",
+  });
+
+  if (!res.data.id || !res.data.name) {
+    throw new Error("Gagal mengunggah file ke Google Drive.");
   }
 
   return {

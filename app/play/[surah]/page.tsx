@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import ayatData from "@/data/ayat.json";
+import AyatRecorder from "@/components/AyatRecorder";
 
 interface AyatEntry {
   surah: string;
@@ -63,6 +64,7 @@ export default function PlaySurahPage() {
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [selesai, setSelesai] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [bonusAyatList, setBonusAyatList] = useState<number[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentAyat = ayatList[currentIndex];
@@ -148,7 +150,15 @@ export default function PlaySurahPage() {
   const handleRestartSurah = () => {
     setCurrentIndex(0);
     setPoinSesi(0);
+    setBonusAyatList([]);
     setSelesai(false);
+  };
+
+  const handleValidRecordingBonus = () => {
+    if (!currentAyat || status !== "correct") return;
+    if (bonusAyatList.includes(currentAyat.nomorAyat)) return;
+    setBonusAyatList((prev) => [...prev, currentAyat.nomorAyat]);
+    setPoinSesi((prev) => prev + 5);
   };
 
   const handleToggleAudio = async () => {
@@ -271,7 +281,9 @@ export default function PlaySurahPage() {
                   className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50"
                 >
                   <span>{isPlaying ? "❚❚" : "▶"}</span>
-                  <span>{isPlaying ? "Jeda Audio" : "Putar Audio"}</span>
+                  <span>
+                    {isPlaying ? "Jeda Audio Tilawah" : "Putar Audio Tilawah"}
+                  </span>
                 </button>
               </div>
             )}
@@ -393,6 +405,14 @@ export default function PlaySurahPage() {
           )}
         </div>
       </div>
+
+      <AyatRecorder
+        surah={currentAyat.surah}
+        nomorAyat={currentAyat.nomorAyat}
+        isAnswerCorrect={status === "correct"}
+        bonusClaimed={bonusAyatList.includes(currentAyat.nomorAyat)}
+        onValidRecordingBonus={handleValidRecordingBonus}
+      />
     </div>
   );
 }
