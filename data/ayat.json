@@ -6,7 +6,12 @@
     "teksLatin": "Bismillāhir-raḥmānir-raḥīm",
     "arti": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001001.mp3",
-    "potonganKata": ["بِسْمِ", "اللَّهِ", "الرَّحْمَٰنِ", "الرَّحِيمِ"]
+    "potonganKata": [
+      "بِسْمِ",
+      "اللَّهِ",
+      "الرَّحْمَٰنِ",
+      "الرَّحِيمِ"
+    ]
   },
   {
     "surah": "Al-Fatihah",
@@ -15,7 +20,12 @@
     "teksLatin": "Al-ḥamdu lillāhi rabbil-'ālamīn",
     "arti": "Segala puji bagi Allah, Tuhan seluruh alam.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001002.mp3",
-    "potonganKata": ["الْحَمْدُ", "لِلَّهِ", "رَبِّ", "الْعَالَمِينَ"]
+    "potonganKata": [
+      "الْحَمْدُ",
+      "لِلَّهِ",
+      "رَبِّ",
+      "الْعَالَمِينَ"
+    ]
   },
   {
     "surah": "Al-Fatihah",
@@ -24,7 +34,10 @@
     "teksLatin": "Ar-raḥmānir-raḥīm",
     "arti": "Yang Maha Pengasih, Maha Penyayang.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001003.mp3",
-    "potonganKata": ["الرَّحْمَٰنِ", "الرَّحِيمِ"]
+    "potonganKata": [
+      "الرَّحْمَٰنِ",
+      "الرَّحِيمِ"
+    ]
   },
   {
     "surah": "Al-Fatihah",
@@ -33,7 +46,11 @@
     "teksLatin": "Māliki yaumid-dīn",
     "arti": "Pemilik hari pembalasan.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001004.mp3",
-    "potonganKata": ["مَالِكِ", "يَوْمِ", "الدِّينِ"]
+    "potonganKata": [
+      "مَالِكِ",
+      "يَوْمِ",
+      "الدِّينِ"
+    ]
   },
   {
     "surah": "Al-Fatihah",
@@ -42,7 +59,12 @@
     "teksLatin": "Iyyāka na'budu wa iyyāka nasta'īn",
     "arti": "Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001005.mp3",
-    "potonganKata": ["إِيَّاكَ", "نَعْبُدُ", "وَإِيَّاكَ", "نَسْتَعِينُ"]
+    "potonganKata": [
+      "إِيَّاكَ",
+      "نَعْبُدُ",
+      "وَإِيَّاكَ",
+      "نَسْتَعِينُ"
+    ]
   },
   {
     "surah": "Al-Fatihah",
@@ -51,7 +73,11 @@
     "teksLatin": "Ihdinaṣ-ṣirāṭal-mustaqīm",
     "arti": "Tunjukilah kami jalan yang lurus.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001006.mp3",
-    "potonganKata": ["اهْدِنَا", "الصِّرَاطَ", "الْمُسْتَقِيمَ"]
+    "potonganKata": [
+      "اهْدِنَا",
+      "الصِّرَاطَ",
+      "الْمُسْتَقِيمَ"
+    ]
   },
   {
     "surah": "Al-Fatihah",
@@ -60,7 +86,17 @@
     "teksLatin": "Ṣirāṭallażīna an'amta 'alaihim gairil-magḍūbi 'alaihim wa laḍ-ḍāllīn",
     "arti": "(yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/001007.mp3",
-    "potonganKata": ["صِرَاطَ", "الَّذِينَ", "أَنْعَمْتَ", "عَلَيْهِمْ", "غَيْرِ", "الْمَغْضُوبِ", "عَلَيْهِمْ", "وَلَا", "الضَّالِّينَ"]
+    "potonganKata": [
+      "صِرَاطَ",
+      "الَّذِينَ",
+      "أَنْعَمْتَ",
+      "عَلَيْهِمْ",
+      "غَيْرِ",
+      "الْمَغْضُوبِ",
+      "عَلَيْهِمْ",
+      "وَلَا",
+      "الضَّالِّينَ"
+    ]
   },
   {
     "surah": "Al-Ikhlas",
@@ -69,7 +105,12 @@
     "teksLatin": "Qul huwallāhu aḥad",
     "arti": "Katakanlah (Muhammad), \"Dialah Allah, Yang Maha Esa.\"",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/112001.mp3",
-    "potonganKata": ["قُلْ", "هُوَ", "اللَّهُ", "أَحَدٌ"]
+    "potonganKata": [
+      "قُلْ",
+      "هُوَ",
+      "اللَّهُ",
+      "أَحَدٌ"
+    ]
   },
   {
     "surah": "Al-Ikhlas",
@@ -78,7 +119,10 @@
     "teksLatin": "Allāhuṣ-ṣamad",
     "arti": "Allah tempat meminta segala sesuatu.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/112002.mp3",
-    "potonganKata": ["اللَّهُ", "الصَّمَدُ"]
+    "potonganKata": [
+      "اللَّهُ",
+      "الصَّمَدُ"
+    ]
   },
   {
     "surah": "Al-Ikhlas",
@@ -87,7 +131,12 @@
     "teksLatin": "Lam yalid wa lam yūlad",
     "arti": "(Allah) tidak beranak dan tidak pula diperanakkan.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/112003.mp3",
-    "potonganKata": ["لَمْ", "يَلِدْ", "وَلَمْ", "يُولَدْ"]
+    "potonganKata": [
+      "لَمْ",
+      "يَلِدْ",
+      "وَلَمْ",
+      "يُولَدْ"
+    ]
   },
   {
     "surah": "Al-Ikhlas",
@@ -96,7 +145,13 @@
     "teksLatin": "Wa lam yakul lahū kufuwan aḥad",
     "arti": "Dan tidak ada sesuatu yang setara dengan Dia.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/112004.mp3",
-    "potonganKata": ["وَلَمْ", "يَكُنْ", "لَهُ", "كُفُوًا", "أَحَدٌ"]
+    "potonganKata": [
+      "وَلَمْ",
+      "يَكُنْ",
+      "لَهُ",
+      "كُفُوًا",
+      "أَحَدٌ"
+    ]
   },
   {
     "surah": "Al-Falaq",
@@ -105,7 +160,12 @@
     "teksLatin": "Qul a'ūżu birabbil-falaq",
     "arti": "Katakanlah, \"Aku berlindung kepada Tuhan yang menguasai subuh (fajar),\"",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/113001.mp3",
-    "potonganKata": ["قُلْ", "أَعُوذُ", "بِرَبِّ", "الْفَلَقِ"]
+    "potonganKata": [
+      "قُلْ",
+      "أَعُوذُ",
+      "بِرَبِّ",
+      "الْفَلَقِ"
+    ]
   },
   {
     "surah": "Al-Falaq",
@@ -114,7 +174,12 @@
     "teksLatin": "Min syarri mā khalaq",
     "arti": "dari kejahatan (makhluk yang) Dia ciptakan,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/113002.mp3",
-    "potonganKata": ["مِنْ", "شَرِّ", "مَا", "خَلَقَ"]
+    "potonganKata": [
+      "مِنْ",
+      "شَرِّ",
+      "مَا",
+      "خَلَقَ"
+    ]
   },
   {
     "surah": "Al-Falaq",
@@ -123,7 +188,13 @@
     "teksLatin": "Wa min syarri gāsiqin iżā waqab",
     "arti": "dan dari kejahatan malam apabila telah gelap gulita,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/113003.mp3",
-    "potonganKata": ["وَمِنْ", "شَرِّ", "غَاسِقٍ", "إِذَا", "وَقَبَ"]
+    "potonganKata": [
+      "وَمِنْ",
+      "شَرِّ",
+      "غَاسِقٍ",
+      "إِذَا",
+      "وَقَبَ"
+    ]
   },
   {
     "surah": "Al-Falaq",
@@ -132,7 +203,13 @@
     "teksLatin": "Wa min syarrin-naffāṡāti fil-'uqad",
     "arti": "dan dari kejahatan (perempuan-perempuan) penyihir yang meniup pada buhul-buhul (talinya),",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/113004.mp3",
-    "potonganKata": ["وَمِنْ", "شَرِّ", "النَّفَّاثَاتِ", "فِي", "الْعُقَدِ"]
+    "potonganKata": [
+      "وَمِنْ",
+      "شَرِّ",
+      "النَّفَّاثَاتِ",
+      "فِي",
+      "الْعُقَدِ"
+    ]
   },
   {
     "surah": "Al-Falaq",
@@ -141,7 +218,13 @@
     "teksLatin": "Wa min syarri ḥāsidin iżā ḥasad",
     "arti": "dan dari kejahatan orang yang dengki apabila dia dengki.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/113005.mp3",
-    "potonganKata": ["وَمِنْ", "شَرِّ", "حَاسِدٍ", "إِذَا", "حَسَدَ"]
+    "potonganKata": [
+      "وَمِنْ",
+      "شَرِّ",
+      "حَاسِدٍ",
+      "إِذَا",
+      "حَسَدَ"
+    ]
   },
   {
     "surah": "An-Nas",
@@ -150,7 +233,12 @@
     "teksLatin": "Qul a'ūżu birabbin-nās",
     "arti": "Katakanlah, \"Aku berlindung kepada Tuhannya manusia,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/114001.mp3",
-    "potonganKata": ["قُلْ", "أَعُوذُ", "بِرَبِّ", "النَّاسِ"]
+    "potonganKata": [
+      "قُلْ",
+      "أَعُوذُ",
+      "بِرَبِّ",
+      "النَّاسِ"
+    ]
   },
   {
     "surah": "An-Nas",
@@ -159,7 +247,10 @@
     "teksLatin": "Malikin-nās",
     "arti": "Raja manusia,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/114002.mp3",
-    "potonganKata": ["مَلِكِ", "النَّاسِ"]
+    "potonganKata": [
+      "مَلِكِ",
+      "النَّاسِ"
+    ]
   },
   {
     "surah": "An-Nas",
@@ -168,7 +259,10 @@
     "teksLatin": "Ilāhin-nās",
     "arti": "sembahan manusia,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/114003.mp3",
-    "potonganKata": ["إِلَٰهِ", "النَّاسِ"]
+    "potonganKata": [
+      "إِلَٰهِ",
+      "النَّاسِ"
+    ]
   },
   {
     "surah": "An-Nas",
@@ -177,7 +271,12 @@
     "teksLatin": "Min syarril-waswāsil-khannās",
     "arti": "dari kejahatan (bisikan) setan yang bersembunyi,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/114004.mp3",
-    "potonganKata": ["مِنْ", "شَرِّ", "الْوَسْوَاسِ", "الْخَنَّاسِ"]
+    "potonganKata": [
+      "مِنْ",
+      "شَرِّ",
+      "الْوَسْوَاسِ",
+      "الْخَنَّاسِ"
+    ]
   },
   {
     "surah": "An-Nas",
@@ -186,7 +285,13 @@
     "teksLatin": "Allażī yuwaswisu fī ṣudūrin-nās",
     "arti": "yang membisikkan (kejahatan) ke dalam dada manusia,",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/114005.mp3",
-    "potonganKata": ["الَّذِي", "يُوَسْوِسُ", "فِي", "صُدُورِ", "النَّاسِ"]
+    "potonganKata": [
+      "الَّذِي",
+      "يُوَسْوِسُ",
+      "فِي",
+      "صُدُورِ",
+      "النَّاسِ"
+    ]
   },
   {
     "surah": "An-Nas",
@@ -195,7 +300,11 @@
     "teksLatin": "Minal-jinnati wan-nās",
     "arti": "dari (golongan) jin dan manusia.\"",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/114006.mp3",
-    "potonganKata": ["مِنَ", "الْجِنَّةِ", "وَالنَّاسِ"]
+    "potonganKata": [
+      "مِنَ",
+      "الْجِنَّةِ",
+      "وَالنَّاسِ"
+    ]
   },
   {
     "surah": "Al-Kautsar",
@@ -204,7 +313,11 @@
     "teksLatin": "Innā a'ṭainākal-kauṡar",
     "arti": "Sungguh, Kami telah memberimu (Muhammad) nikmat yang banyak.",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/108001.mp3",
-    "potonganKata": ["إِنَّا", "أَعْطَيْنَاكَ", "الْكَوْثَرَ"]
+    "potonganKata": [
+      "إِنَّا",
+      "أَعْطَيْنَاكَ",
+      "الْكَوْثَرَ"
+    ]
   },
   {
     "surah": "Al-Kautsar",
@@ -213,7 +326,11 @@
     "teksLatin": "Fa ṣalli lirabbika wanḥar",
     "arti": "Maka laksanakanlah salat karena Tuhanmu, dan berkurbanlah (sebagai ibadah dan mendekatkan diri kepada Allah).",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/108002.mp3",
-    "potonganKata": ["فَصَلِّ", "لِرَبِّكَ", "وَانْحَرْ"]
+    "potonganKata": [
+      "فَصَلِّ",
+      "لِرَبِّكَ",
+      "وَانْحَرْ"
+    ]
   },
   {
     "surah": "Al-Kautsar",
@@ -222,6 +339,451 @@
     "teksLatin": "Inna syāni'aka huwal-abtar",
     "arti": "Sungguh, orang-orang yang membencimu dialah yang terputus (dari rahmat Allah).",
     "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/108003.mp3",
-    "potonganKata": ["إِنَّ", "شَانِئَكَ", "هُوَ", "الْأَبْتَرُ"]
+    "potonganKata": [
+      "إِنَّ",
+      "شَانِئَكَ",
+      "هُوَ",
+      "الْأَبْتَرُ"
+    ]
+  },
+  {
+    "surah": "Al-Fil",
+    "nomorAyat": 1,
+    "teksArab": "اَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِاَصْحٰبِ الْفِيْلِۗ",
+    "teksLatin": "Alam tara kaifa fa‘ala rabbuka bi'aṣḥābil-fīl(i).",
+    "arti": "Tidakkah engkau (Nabi Muhammad) memperhatikan bagaimana Tuhanmu telah bertindak terhadap pasukan bergajah?",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/105001.mp3",
+    "potonganKata": [
+      "اَلَمْ",
+      "تَرَ",
+      "كَيْفَ",
+      "فَعَلَ",
+      "رَبُّكَ",
+      "بِاَصْحٰبِ",
+      "الْفِيْلِۗ"
+    ]
+  },
+  {
+    "surah": "Al-Fil",
+    "nomorAyat": 2,
+    "teksArab": "اَلَمْ يَجْعَلْ كَيْدَهُمْ فِيْ تَضْلِيْلٍۙ",
+    "teksLatin": "Alam yaj‘al kaidahum fī taḍlīl(in).",
+    "arti": "Bukankah Dia telah menjadikan tipu daya mereka itu sia-sia?",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/105002.mp3",
+    "potonganKata": [
+      "اَلَمْ",
+      "يَجْعَلْ",
+      "كَيْدَهُمْ",
+      "فِيْ",
+      "تَضْلِيْلٍۙ"
+    ]
+  },
+  {
+    "surah": "Al-Fil",
+    "nomorAyat": 3,
+    "teksArab": "وَّاَرْسَلَ عَلَيْهِمْ طَيْرًا اَبَابِيْلَۙ",
+    "teksLatin": "Wa arsala ‘alaihim ṭairan abābīl(a).",
+    "arti": "Dia mengirimkan kepada mereka burung yang berbondong-bondong",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/105003.mp3",
+    "potonganKata": [
+      "وَّاَرْسَلَ",
+      "عَلَيْهِمْ",
+      "طَيْرًا",
+      "اَبَابِيْلَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Fil",
+    "nomorAyat": 4,
+    "teksArab": "تَرْمِيْهِمْ بِحِجَارَةٍ مِّنْ سِجِّيْلٍۙ",
+    "teksLatin": "Tarmīhim biḥijāratim min sijjīl(in).",
+    "arti": "yang melempari mereka dengan batu dari tanah liat yang dibakar,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/105004.mp3",
+    "potonganKata": [
+      "تَرْمِيْهِمْ",
+      "بِحِجَارَةٍ",
+      "مِّنْ",
+      "سِجِّيْلٍۙ"
+    ]
+  },
+  {
+    "surah": "Al-Fil",
+    "nomorAyat": 5,
+    "teksArab": "فَجَعَلَهُمْ كَعَصْفٍ مَّأْكُوْلٍ ࣖ",
+    "teksLatin": "Fa ja‘alahum ka‘aṣfim ma'kūl(in).",
+    "arti": "sehingga Dia menjadikan mereka seperti daun-daun yang dimakan (ulat).",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/105005.mp3",
+    "potonganKata": [
+      "فَجَعَلَهُمْ",
+      "كَعَصْفٍ",
+      "مَّأْكُوْلٍ",
+      "ࣖ"
+    ]
+  },
+  {
+    "surah": "Quraisy",
+    "nomorAyat": 1,
+    "teksArab": "لِاِيْلٰفِ قُرَيْشٍۙ",
+    "teksLatin": "Li'īlāfi quraisy(in).",
+    "arti": "Disebabkan oleh kebiasaan orang-orang Quraisy,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/106001.mp3",
+    "potonganKata": [
+      "لِاِيْلٰفِ",
+      "قُرَيْشٍۙ"
+    ]
+  },
+  {
+    "surah": "Quraisy",
+    "nomorAyat": 2,
+    "teksArab": "اٖلٰفِهِمْ رِحْلَةَ الشِّتَاۤءِ وَالصَّيْفِۚ",
+    "teksLatin": "´lāfihim riḥlatasy-syitā'i waṣ-ṣaif(i).",
+    "arti": "(yaitu) kebiasaan mereka bepergian pada musim dingin dan musim panas (sehingga mendapatkan banyak keuntungan),",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/106002.mp3",
+    "potonganKata": [
+      "اٖلٰفِهِمْ",
+      "رِحْلَةَ",
+      "الشِّتَاۤءِ",
+      "وَالصَّيْفِۚ"
+    ]
+  },
+  {
+    "surah": "Quraisy",
+    "nomorAyat": 3,
+    "teksArab": "فَلْيَعْبُدُوْا رَبَّ هٰذَا الْبَيْتِۙ",
+    "teksLatin": "Falya‘budū rabba hāżal-bait(i).",
+    "arti": "maka hendaklah mereka menyembah Tuhan (pemilik) rumah ini (Ka‘bah)",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/106003.mp3",
+    "potonganKata": [
+      "فَلْيَعْبُدُوْا",
+      "رَبَّ",
+      "هٰذَا",
+      "الْبَيْتِۙ"
+    ]
+  },
+  {
+    "surah": "Quraisy",
+    "nomorAyat": 4,
+    "teksArab": "الَّذِيْٓ اَطْعَمَهُمْ مِّنْ جُوْعٍ ەۙ وَّاٰمَنَهُمْ مِّنْ خَوْفٍ ࣖ",
+    "teksLatin": "Allażī aṭ‘amahum min jū‘(in), wa āmanahum min khauf(in).",
+    "arti": "yang telah memberi mereka makanan untuk menghilangkan lapar dan mengamankan mereka dari rasa takut.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/106004.mp3",
+    "potonganKata": [
+      "الَّذِيْٓ",
+      "اَطْعَمَهُمْ",
+      "مِّنْ",
+      "جُوْعٍ",
+      "ەۙ",
+      "وَّاٰمَنَهُمْ",
+      "مِّنْ",
+      "خَوْفٍ",
+      "ࣖ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 1,
+    "teksArab": "اَرَءَيْتَ الَّذِيْ يُكَذِّبُ بِالدِّيْنِۗ",
+    "teksLatin": "Ara'aital-lażī yukażżibu bid-dīn(i).",
+    "arti": "Tahukah kamu (orang) yang mendustakan agama?",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107001.mp3",
+    "potonganKata": [
+      "اَرَءَيْتَ",
+      "الَّذِيْ",
+      "يُكَذِّبُ",
+      "بِالدِّيْنِۗ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 2,
+    "teksArab": "فَذٰلِكَ الَّذِيْ يَدُعُّ الْيَتِيْمَۙ",
+    "teksLatin": "Fa żālikal-lażī yadu‘‘ul-yatīm(a).",
+    "arti": "Itulah orang yang menghardik anak yatim",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107002.mp3",
+    "potonganKata": [
+      "فَذٰلِكَ",
+      "الَّذِيْ",
+      "يَدُعُّ",
+      "الْيَتِيْمَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 3,
+    "teksArab": "وَلَا يَحُضُّ عَلٰى طَعَامِ الْمِسْكِيْنِۗ",
+    "teksLatin": "Wa lā yaḥuḍḍu ‘alā ṭa‘āmil-miskīn(i).",
+    "arti": "dan tidak menganjurkan untuk memberi makan orang miskin.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107003.mp3",
+    "potonganKata": [
+      "وَلَا",
+      "يَحُضُّ",
+      "عَلٰى",
+      "طَعَامِ",
+      "الْمِسْكِيْنِۗ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 4,
+    "teksArab": "فَوَيْلٌ لِّلْمُصَلِّيْنَۙ",
+    "teksLatin": "Fawailul lil-muṣallīn(a).",
+    "arti": "Celakalah orang-orang yang melaksanakan salat,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107004.mp3",
+    "potonganKata": [
+      "فَوَيْلٌ",
+      "لِّلْمُصَلِّيْنَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 5,
+    "teksArab": "الَّذِيْنَ هُمْ عَنْ صَلَاتِهِمْ سَاهُوْنَۙ",
+    "teksLatin": "Allażīna hum ‘an ṣalātihim sāhūn(a).",
+    "arti": "(yaitu) yang lalai terhadap salatnya,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107005.mp3",
+    "potonganKata": [
+      "الَّذِيْنَ",
+      "هُمْ",
+      "عَنْ",
+      "صَلَاتِهِمْ",
+      "سَاهُوْنَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 6,
+    "teksArab": "الَّذِيْنَ هُمْ يُرَاۤءُوْنَۙ",
+    "teksLatin": "Allażīna hum yurā'ūn(a).",
+    "arti": "yang berbuat riya,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107006.mp3",
+    "potonganKata": [
+      "الَّذِيْنَ",
+      "هُمْ",
+      "يُرَاۤءُوْنَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Maun",
+    "nomorAyat": 7,
+    "teksArab": "وَيَمْنَعُوْنَ الْمَاعُوْنَ ࣖ",
+    "teksLatin": "Wa yamna‘ūnal-mā‘ūn(a).",
+    "arti": "dan enggan (memberi) bantuan.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/107007.mp3",
+    "potonganKata": [
+      "وَيَمْنَعُوْنَ",
+      "الْمَاعُوْنَ",
+      "ࣖ"
+    ]
+  },
+  {
+    "surah": "Al-Kafirun",
+    "nomorAyat": 1,
+    "teksArab": "قُلْ يٰٓاَيُّهَا الْكٰفِرُوْنَۙ",
+    "teksLatin": "Qul yā ayyuhal-kāfirūn(a).",
+    "arti": "Katakanlah (Nabi Muhammad), “Wahai orang-orang kafir,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/109001.mp3",
+    "potonganKata": [
+      "قُلْ",
+      "يٰٓاَيُّهَا",
+      "الْكٰفِرُوْنَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Kafirun",
+    "nomorAyat": 2,
+    "teksArab": "لَآ اَعْبُدُ مَا تَعْبُدُوْنَۙ",
+    "teksLatin": "Lā a‘budu mā ta‘budūn(a).",
+    "arti": "aku tidak akan menyembah apa yang kamu sembah.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/109002.mp3",
+    "potonganKata": [
+      "لَآ",
+      "اَعْبُدُ",
+      "مَا",
+      "تَعْبُدُوْنَۙ"
+    ]
+  },
+  {
+    "surah": "Al-Kafirun",
+    "nomorAyat": 3,
+    "teksArab": "وَلَآ اَنْتُمْ عٰبِدُوْنَ مَآ اَعْبُدُۚ",
+    "teksLatin": "Wa lā antum ‘ābidūna mā a‘bud(u).",
+    "arti": "Kamu juga bukan penyembah apa yang aku sembah.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/109003.mp3",
+    "potonganKata": [
+      "وَلَآ",
+      "اَنْتُمْ",
+      "عٰبِدُوْنَ",
+      "مَآ",
+      "اَعْبُدُۚ"
+    ]
+  },
+  {
+    "surah": "Al-Kafirun",
+    "nomorAyat": 4,
+    "teksArab": "وَلَآ اَنَا۠ عَابِدٌ مَّا عَبَدْتُّمْۙ",
+    "teksLatin": "Wa lā ana ‘ābidum mā ‘abattum.",
+    "arti": "Aku juga tidak pernah menjadi penyembah apa yang kamu sembah.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/109004.mp3",
+    "potonganKata": [
+      "وَلَآ",
+      "اَنَا۠",
+      "عَابِدٌ",
+      "مَّا",
+      "عَبَدْتُّمْۙ"
+    ]
+  },
+  {
+    "surah": "Al-Kafirun",
+    "nomorAyat": 5,
+    "teksArab": "وَلَآ اَنْتُمْ عٰبِدُوْنَ مَآ اَعْبُدُۗ",
+    "teksLatin": "Wa lā antum ‘ābidūna mā a‘bud(u).",
+    "arti": "Kamu tidak pernah (pula) menjadi penyembah apa yang aku sembah.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/109005.mp3",
+    "potonganKata": [
+      "وَلَآ",
+      "اَنْتُمْ",
+      "عٰبِدُوْنَ",
+      "مَآ",
+      "اَعْبُدُۗ"
+    ]
+  },
+  {
+    "surah": "Al-Kafirun",
+    "nomorAyat": 6,
+    "teksArab": "لَكُمْ دِيْنُكُمْ وَلِيَ دِيْنِ ࣖ",
+    "teksLatin": "Lakum dīnukum wa liya dīn(i).",
+    "arti": "Untukmu agamamu dan untukku agamaku.”",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/109006.mp3",
+    "potonganKata": [
+      "لَكُمْ",
+      "دِيْنُكُمْ",
+      "وَلِيَ",
+      "دِيْنِ",
+      "ࣖ"
+    ]
+  },
+  {
+    "surah": "An-Nasr",
+    "nomorAyat": 1,
+    "teksArab": "اِذَا جَاۤءَ نَصْرُ اللّٰهِ وَالْفَتْحُۙ",
+    "teksLatin": "Iżā jā'a naṣrullāhi wal-fatḥ(u).",
+    "arti": "Apabila telah datang pertolongan Allah dan kemenangan",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/110001.mp3",
+    "potonganKata": [
+      "اِذَا",
+      "جَاۤءَ",
+      "نَصْرُ",
+      "اللّٰهِ",
+      "وَالْفَتْحُۙ"
+    ]
+  },
+  {
+    "surah": "An-Nasr",
+    "nomorAyat": 2,
+    "teksArab": "وَرَاَيْتَ النَّاسَ يَدْخُلُوْنَ فِيْ دِيْنِ اللّٰهِ اَفْوَاجًاۙ",
+    "teksLatin": "Wa ra'aitan-nāsa yadkhulūna fī dīnillāhi afwājā(n).",
+    "arti": "dan engkau melihat manusia berbondong-bondong masuk agama Allah,",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/110002.mp3",
+    "potonganKata": [
+      "وَرَاَيْتَ",
+      "النَّاسَ",
+      "يَدْخُلُوْنَ",
+      "فِيْ",
+      "دِيْنِ",
+      "اللّٰهِ",
+      "اَفْوَاجًاۙ"
+    ]
+  },
+  {
+    "surah": "An-Nasr",
+    "nomorAyat": 3,
+    "teksArab": "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُۗ اِنَّهٗ كَانَ تَوَّابًا ࣖ",
+    "teksLatin": "Fasabbiḥ biḥamdi rabbika wastagfirh(u), innahū kāna tawwābā(n).",
+    "arti": "bertasbihlah dengan memuji Tuhanmu dan mohonlah ampun kepada-Nya. Sesungguhnya Dia Maha Penerima tobat.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/110003.mp3",
+    "potonganKata": [
+      "فَسَبِّحْ",
+      "بِحَمْدِ",
+      "رَبِّكَ",
+      "وَاسْتَغْفِرْهُۗ",
+      "اِنَّهٗ",
+      "كَانَ",
+      "تَوَّابًا",
+      "ࣖ"
+    ]
+  },
+  {
+    "surah": "Al-Masad",
+    "nomorAyat": 1,
+    "teksArab": "تَبَّتْ يَدَآ اَبِيْ لَهَبٍ وَّتَبَّۗ",
+    "teksLatin": "Tabbat yadā abī lahabiw wa tabb(a).",
+    "arti": "Binasalah kedua tangan Abu Lahab dan benar-benar binasa dia.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/111001.mp3",
+    "potonganKata": [
+      "تَبَّتْ",
+      "يَدَآ",
+      "اَبِيْ",
+      "لَهَبٍ",
+      "وَّتَبَّۗ"
+    ]
+  },
+  {
+    "surah": "Al-Masad",
+    "nomorAyat": 2,
+    "teksArab": "مَآ اَغْنٰى عَنْهُ مَالُهٗ وَمَا كَسَبَۗ",
+    "teksLatin": "Mā agnā ‘anhu māluhū wa mā kasab(a).",
+    "arti": "Tidaklah berguna baginya hartanya dan apa yang dia usahakan.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/111002.mp3",
+    "potonganKata": [
+      "مَآ",
+      "اَغْنٰى",
+      "عَنْهُ",
+      "مَالُهٗ",
+      "وَمَا",
+      "كَسَبَۗ"
+    ]
+  },
+  {
+    "surah": "Al-Masad",
+    "nomorAyat": 3,
+    "teksArab": "سَيَصْلٰى نَارًا ذَاتَ لَهَبٍۙ",
+    "teksLatin": "Sayaṣlā nāran żāta lahab(in).",
+    "arti": "Kelak dia akan memasuki api yang bergejolak (neraka),",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/111003.mp3",
+    "potonganKata": [
+      "سَيَصْلٰى",
+      "نَارًا",
+      "ذَاتَ",
+      "لَهَبٍۙ"
+    ]
+  },
+  {
+    "surah": "Al-Masad",
+    "nomorAyat": 4,
+    "teksArab": "وَّامْرَاَتُهٗ ۗحَمَّالَةَ الْحَطَبِۚ",
+    "teksLatin": "Wamra'atuh(ū), ḥammālatal-ḥaṭab(i).",
+    "arti": "(begitu pula) istrinya, pembawa kayu bakar (penyebar fitnah).",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/111004.mp3",
+    "potonganKata": [
+      "وَّامْرَاَتُهٗ",
+      "ۗحَمَّالَةَ",
+      "الْحَطَبِۚ"
+    ]
+  },
+  {
+    "surah": "Al-Masad",
+    "nomorAyat": 5,
+    "teksArab": "فِيْ جِيْدِهَا حَبْلٌ مِّنْ مَّسَدٍ ࣖ",
+    "teksLatin": "Fī jīdihā ḥablum mim masad(in).",
+    "arti": "Di lehernya ada tali dari sabut yang dipintal.",
+    "audioUrl": "https://cdn.equran.id/audio-partial/Misyari-Rasyid-Al-Afasi/111005.mp3",
+    "potonganKata": [
+      "فِيْ",
+      "جِيْدِهَا",
+      "حَبْلٌ",
+      "مِّنْ",
+      "مَّسَدٍ",
+      "ࣖ"
+    ]
   }
 ]
