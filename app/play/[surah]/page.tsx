@@ -1,0 +1,347 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import ayatData from "@/data/ayat.json";
+
+interface AyatEntry {
+  surah: string;
+  nomorAyat: number;
+  teksArab: string;
+  teksLatin: string;
+  arti: string;
+  potonganKata: string[];
+}
+
+interface WordToken {
+  id: string;
+  text: string;
+}
+
+function shuffleTokens(words: string[], nomorAyat: number): WordToken[] {
+  const tokens: WordToken[] = words.map((text, index) => ({
+    id: `${nomorAyat}-${index}-${text}`,
+    text,
+  }));
+
+  if (tokens.length <= 1) return tokens;
+
+  const shuffled = [...tokens];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  const isSameOrder = shuffled.every((tok, idx) => tok.text === words[idx]);
+  if (isSameOrder) {
+    [shuffled[0], shuffled[shuffled.length - 1]] = [
+      shuffled[shuffled.length - 1],
+      shuffled[0],
+    ];
+  }
+
+  return shuffled;
+}
+
+export default function PlaySurahPage() {
+  const params = useParams<{ surah: string }>();
+  const surahParam = decodeURIComponent(params?.surah ?? "").toLowerCase();
+
+  const ayatList = useMemo(() => {
+    const entries = ayatData as AyatEntry[];
+    return entries
+      .filter((item) => item.surah.toLowerCase() === surahParam)
+      .sort((a, b) => a.nomorAyat - b.nomorAyat);
+  }, [surahParam]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [availableTokens, setAvailableTokens] = useState<WordToken[]>([]);
+  const [selectedTokens, setSelectedTokens] = useState<WordToken[]>([]);
+  const [poinSesi, setPoinSesi] = useState(0);
+  const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
+  const [selesai, setSelesai] = useState(false);
+
+  const currentAyat = ayatList[currentIndex];
+
+  useEffect(() => {
+    if (!currentAyat) return;
+    setAvailableTokens(
+      shuffleTokens(currentAyat.potonganKata, currentAyat.nomorAyat)
+    );
+    setSelectedTokens([]);
+    setStatus("idle");
+  }, [currentAyat]);
+
+  if (ayatList.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+        <h1 className="text-xl font-bold text-stone-900">
+          Surah tidak ditemukan
+        </h1>
+        <p className="mt-2 text-sm text-stone-600">
+          Data surah yang Anda pilih belum tersedia di daftar statis.
+        </p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+        >
+          Kembali ke Dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  const handleSelectToken = (token: WordToken) => {
+    if (status === "correct") return;
+    setAvailableTokens((prev) => prev.filter((item) => item.id !== token.id));
+    setSelectedTokens((prev) => [...prev, token]);
+    if (status === "wrong") setStatus("idle");
+  };
+
+  const handleDeselectToken = (token: WordToken) => {
+    if (status === "correct") return;
+    setSelectedTokens((prev) => prev.filter((item) => item.id !== token.id));
+    setAvailableTokens((prev) => [...prev, token]);
+    if (status === "wrong") setStatus("idle");
+  };
+
+  const handleResetAyat = () => {
+    if (!currentAyat) return;
+    setAvailableTokens(
+      shuffleTokens(currentAyat.potonganKata, currentAyat.nomorAyat)
+    );
+    setSelectedTokens([]);
+    setStatus("idle");
+  };
+
+  const handlePeriksa = () => {
+    if (!currentAyat) return;
+    const userAnswer = selectedTokens.map((t) => t.text).join(" ");
+    const correctAnswer = currentAyat.potonganKata.join(" ");
+
+    if (userAnswer === correctAnswer) {
+      setStatus("correct");
+      setPoinSesi((prev) => prev + 10);
+    } else {
+      setStatus("wrong");
+      setPoinSesi((prev) => prev - 5);
+    }
+  };
+
+  const handleNextAyat = () => {
+    if (currentIndex + 1 < ayatList.length) {
+      setCurrentIndex((prev) => prev + 1);
+    } else {
+      setSelesai(true);
+    }
+  };
+
+  const handleRestartSurah = () => {
+    setCurrentIndex(0);
+    setPoinSesi(0);
+    setSelesai(false);
+  };
+
+  if (selesai) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm">
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-700">
+          ✓
+        </span>
+        <h1 className="mt-4 text-2xl font-bold text-stone-900">
+          Murojaah Selesai!
+        </h1>
+        <p className="mt-2 text-sm text-stone-600">
+          Anda telah menyelesaikan seluruh ayat pada Surah{" "}
+          <span className="font-semibold text-stone-800">
+            {ayatList[0].surah}
+          </span>
+          .
+        </p>
+
+        <div className="mt-6 rounded-xl bg-emerald-50 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            Total Poin Sesi
+          </p>
+          <p className="mt-1 text-3xl font-extrabold text-emerald-900">
+            {poinSesi}
+          </p>
+          <p className="mt-1 text-xs text-emerald-700/80">
+            Poin bersifat sementara di sesi ini (belum disimpan).
+          </p>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <button
+            type="button"
+            onClick={handleRestartSurah}
+            className="rounded-xl border border-emerald-700 px-5 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+          >
+            Main Lagi
+          </button>
+          <Link
+            href="/"
+            className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+          >
+            Kembali ke Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <div>
+          <Link
+            href="/"
+            className="text-xs font-semibold text-emerald-700 hover:underline"
+          >
+            &larr; Kembali ke Dashboard
+          </Link>
+          <h1 className="mt-1 text-xl font-bold text-stone-900">
+            Susun Kata &bull; Surah {currentAyat.surah}
+          </h1>
+          <p className="text-sm text-stone-500">
+            Ayat {currentAyat.nomorAyat} dari {ayatList.length}
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-emerald-50 px-4 py-2.5 text-right">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            Poin Sesi
+          </p>
+          <p className="text-2xl font-extrabold text-emerald-900">{poinSesi}</p>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-6">
+        <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
+          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+            Petunjuk Arti
+          </p>
+          <p className="mt-1 text-sm font-medium text-stone-700">
+            &ldquo;{currentAyat.arti}&rdquo;
+          </p>
+          <p className="mt-1 text-xs italic text-stone-500">
+            {currentAyat.teksLatin}
+          </p>
+        </div>
+
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+            Susunan Jawaban Anda (kanan ke kiri)
+          </p>
+          <div
+            dir="rtl"
+            className={`min-h-[84px] flex flex-wrap items-center gap-2.5 rounded-xl border-2 border-dashed p-4 transition ${
+              status === "correct"
+                ? "border-emerald-400 bg-emerald-50/70"
+                : status === "wrong"
+                  ? "border-rose-400 bg-rose-50/70"
+                  : "border-stone-300 bg-stone-50/50"
+            }`}
+          >
+            {selectedTokens.length === 0 ? (
+              <span className="text-sm text-stone-400" dir="ltr">
+                Klik potongan kata di bawah untuk menyusun ayat...
+              </span>
+            ) : (
+              selectedTokens.map((token) => (
+                <button
+                  key={token.id}
+                  type="button"
+                  onClick={() => handleDeselectToken(token)}
+                  disabled={status === "correct"}
+                  className="rounded-xl border border-emerald-300 bg-white px-4 py-2 font-arabic text-2xl text-stone-900 shadow-sm transition hover:border-rose-300 hover:bg-rose-50 disabled:cursor-default disabled:hover:border-emerald-300 disabled:hover:bg-white"
+                >
+                  {token.text}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
+            Potongan Kata Tersedia
+          </p>
+          <div
+            dir="rtl"
+            className="flex min-h-[68px] flex-wrap items-center gap-2.5 rounded-xl bg-stone-100/70 p-4"
+          >
+            {availableTokens.length === 0 ? (
+              <span className="text-sm text-stone-400" dir="ltr">
+                Semua kata sudah dipilih.
+              </span>
+            ) : (
+              availableTokens.map((token) => (
+                <button
+                  key={token.id}
+                  type="button"
+                  onClick={() => handleSelectToken(token)}
+                  className="rounded-xl border border-stone-200 bg-white px-4 py-2 font-arabic text-2xl text-stone-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-50"
+                >
+                  {token.text}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        {status === "correct" && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+            <p className="font-bold">Benar! (+10 poin)</p>
+            <p dir="rtl" className="mt-1 font-arabic text-xl text-emerald-800">
+              {currentAyat.teksArab}
+            </p>
+          </div>
+        )}
+
+        {status === "wrong" && (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+            <p className="font-bold">Urutan belum tepat (-5 poin).</p>
+            <p className="mt-0.5 text-rose-700">
+              Klik kata pada kotak jawaban untuk mengembalikannya, lalu coba
+              lagi.
+            </p>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+          <button
+            type="button"
+            onClick={handleResetAyat}
+            disabled={status === "correct"}
+            className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-40"
+          >
+            Acak Ulang
+          </button>
+
+          {status === "correct" ? (
+            <button
+              type="button"
+              onClick={handleNextAyat}
+              className="rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            >
+              {currentIndex + 1 < ayatList.length
+                ? "Ayat Berikutnya"
+                : "Lihat Hasil Sesi"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handlePeriksa}
+              disabled={availableTokens.length > 0 || selectedTokens.length === 0}
+              className="rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+            >
+              Periksa Jawaban
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
