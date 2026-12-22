@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import ayatData from "@/data/ayat.json";
@@ -11,6 +11,7 @@ interface AyatEntry {
   teksArab: string;
   teksLatin: string;
   arti: string;
+  audioUrl: string;
   potonganKata: string[];
 }
 
@@ -61,6 +62,8 @@ export default function PlaySurahPage() {
   const [poinSesi, setPoinSesi] = useState(0);
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [selesai, setSelesai] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentAyat = ayatList[currentIndex];
 
@@ -71,6 +74,11 @@ export default function PlaySurahPage() {
     );
     setSelectedTokens([]);
     setStatus("idle");
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setIsPlaying(false);
   }, [currentAyat]);
 
   if (ayatList.length === 0) {
@@ -141,6 +149,21 @@ export default function PlaySurahPage() {
     setCurrentIndex(0);
     setPoinSesi(0);
     setSelesai(false);
+  };
+
+  const handleToggleAudio = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch {
+        setIsPlaying(false);
+      }
+    } else {
+      audio.pause();
+    }
   };
 
   if (selesai) {
@@ -219,15 +242,40 @@ export default function PlaySurahPage() {
 
       <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-6">
         <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">
-          <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-            Petunjuk Arti
-          </p>
-          <p className="mt-1 text-sm font-medium text-stone-700">
-            &ldquo;{currentAyat.arti}&rdquo;
-          </p>
-          <p className="mt-1 text-xs italic text-stone-500">
-            {currentAyat.teksLatin}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                Petunjuk Arti
+              </p>
+              <p className="mt-1 text-sm font-medium text-stone-700">
+                &ldquo;{currentAyat.arti}&rdquo;
+              </p>
+              <p className="mt-1 text-xs italic text-stone-500">
+                {currentAyat.teksLatin}
+              </p>
+            </div>
+
+            {currentAyat.audioUrl && (
+              <div className="shrink-0">
+                <audio
+                  ref={audioRef}
+                  src={currentAyat.audioUrl}
+                  preload="none"
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
+                />
+                <button
+                  type="button"
+                  onClick={handleToggleAudio}
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50"
+                >
+                  <span>{isPlaying ? "❚❚" : "▶"}</span>
+                  <span>{isPlaying ? "Jeda Audio" : "Putar Audio"}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div>
@@ -296,6 +344,9 @@ export default function PlaySurahPage() {
             <p className="font-bold">Benar! (+10 poin)</p>
             <p dir="rtl" className="mt-1 font-arabic text-xl text-emerald-800">
               {currentAyat.teksArab}
+            </p>
+            <p className="mt-2 text-sm text-emerald-900/90">
+              {currentAyat.arti}
             </p>
           </div>
         )}
