@@ -33,6 +33,14 @@ Aplikasi ini menyimpan token secara lokal di `.tokens.json` (otomatis dibuat saa
 
 > **Catatan keamanan:** Jangan commit `.env.local` maupun `.tokens.json` ke repositori Git.
 
+## Notifikasi Rekaman ke Telegram (Opsional)
+
+Untuk mengirim hasil rekaman bacaan ayat ke Telegram:
+
+1. Buat bot baru melalui `@BotFather` di Telegram dan salin tokennya ke `TELEGRAM_BOT_TOKEN`.
+2. Dapatkan ID chat/grup tujuan dan isi ke `TELEGRAM_CHAT_ID` (tambahkan bot ke grup terlebih dahulu jika tujuan berupa grup).
+3. Tambahkan kedua variabel tersebut ke `.env.local` (lokal) dan **Vercel Environment Variables** (production). Jangan commit token ke GitHub.
+
 ## Konfigurasi Deployment Vercel
 
 Karena filesystem serverless Vercel bersifat *read-only*, penyimpanan token menggunakan `.tokens.json` tidak bertahan antar-invocation di production. Gunakan environment variable `GOOGLE_REFRESH_TOKEN`:

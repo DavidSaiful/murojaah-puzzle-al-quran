@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getStoredUserProfile } from "@/lib/reward";
 
 interface AyatRecorderProps {
   surah: string;
@@ -47,11 +48,16 @@ export default function AyatRecorder({
   );
   const [statusText, setStatusText] = useState<string | null>(null);
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
+  const [telegramStatus, setTelegramStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
+  const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const recordedBlobRef = useRef<Blob | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const isAnswerCorrectRef = useRef(isAnswerCorrect);
@@ -76,10 +82,13 @@ export default function AyatRecorder({
       URL.revokeObjectURL(objectUrlRef.current);
       objectUrlRef.current = null;
     }
+    recordedBlobRef.current = null;
     setRecordedUrl(null);
     setRecordedTimestamp(null);
     setStatusText(null);
     setStorageNotice(null);
+    setTelegramStatus("idle");
+    setTelegramMessage(null);
   };
 
   useEffect(() => {
@@ -113,32 +122,68 @@ export default function AyatRecorder({
     };
   }, []);
 
-  const uploadRecordingToDrive = async (blob: Blob, timestamp: number) => {
-    try {
-      const formData = new FormData();
-      formData.append("file", blob, `rekaman.webm`);
-      formData.append("userId", "guest");
-      formData.append("surah", surah);
-      formData.append("ayat", String(nomorAyat));
-      formData.append("timestamp", String(timestamp));
+  const uploadRecording = async (
+    blob: Blob,
+    timestamp: number,
+    sendTelegram: boolean
+  ) => {
+    const profile = getStoredUserProfile();
+    const formData = new FormData();
+    formData.append("file", blob, "rekaman.webm");
+    formData.append("userId", profile.userId);
+    formData.append("userName", profile.name);
+    formData.append("surah", surah);
+    formData.append("ayat", String(nomorAyat));
+    formData.append("timestamp", String(timestamp));
+    formData.append("sendTelegram", sendTelegram ? "true" : "false");
 
-      const res = await fetch("/api/recording", {
-        method: "POST",
-        body: formData,
-      });
+    const res = await fetch("/api/recording", {
+      method: "POST",
+      body: formData,
+    });
 
-      if (!res.ok) {
-        setStorageNotice(
-          "Rekaman hanya tersedia sementara di browser (belum tersimpan ke Google Drive)."
-        );
-        return;
-      }
+    const data = (await res.json().catch(() => ({}))) as {
+      driveUrl?: string;
+      telegramSent?: boolean;
+      error?: string;
+    };
 
-      setStorageNotice("Rekaman tersimpan sementara & berhasil diunggah ke Google Drive.");
-    } catch {
+    if (data.driveUrl) {
+      setStorageNotice(
+        "Rekaman tersimpan sementara & berhasil diunggah ke Google Drive."
+      );
+    } else {
       setStorageNotice(
         "Rekaman hanya tersedia sementara di browser (belum tersimpan ke Google Drive)."
       );
+    }
+
+    return { ok: res.ok, ...data };
+  };
+
+  const handleSendToTelegram = async () => {
+    const blob = recordedBlobRef.current;
+    const ts = recordedTimestamp ?? Date.now();
+    if (!blob) return;
+
+    setTelegramStatus("sending");
+    setTelegramMessage("Mengirim ke Telegram...");
+
+    try {
+      const result = await uploadRecording(blob, ts, true);
+      if (result.telegramSent) {
+        setTelegramStatus("sent");
+        setTelegramMessage("Terkirim ke Telegram");
+      } else {
+        setTelegramStatus("error");
+        setTelegramMessage(
+          result.error ||
+            "Pengiriman ke Telegram belum aktif atau gagal."
+        );
+      }
+    } catch {
+      setTelegramStatus("error");
+      setTelegramMessage("Gagal mengirim rekaman ke Telegram.");
     }
   };
 
@@ -180,6 +225,7 @@ export default function AyatRecorder({
         const ts = Date.now();
 
         objectUrlRef.current = url;
+        recordedBlobRef.current = blob;
         setRecordedUrl(url);
         setRecordedTimestamp(ts);
         setIsRecording(false);
@@ -189,7 +235,11 @@ export default function AyatRecorder({
           onBonusRef.current();
         }
 
-        void uploadRecordingToDrive(blob, ts);
+        void uploadRecording(blob, ts, false).catch(() => {
+          setStorageNotice(
+            "Rekaman hanya tersedia sementara di browser (belum tersimpan ke Google Drive)."
+          );
+        });
       };
 
       mediaRecorderRef.current = recorder;
@@ -318,8 +368,35 @@ export default function AyatRecorder({
               >
                 Unduh Rekaman
               </a>
+              <button
+                type="button"
+                onClick={handleSendToTelegram}
+                disabled={telegramStatus === "sending"}
+                className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {telegramStatus === "sending"
+                  ? "Mengirim..."
+                  : "Kirim ke Telegram"}
+              </button>
             </div>
           </div>
+          <p className="text-xs text-stone-500">
+            Klik &ldquo;Kirim ke Telegram&rdquo; untuk mengirim audio rekaman ke
+            bot/grup Telegram yang terhubung.
+          </p>
+          {telegramMessage && (
+            <p
+              className={`text-xs font-semibold ${
+                telegramStatus === "sent"
+                  ? "text-emerald-700"
+                  : telegramStatus === "error"
+                    ? "text-amber-700"
+                    : "text-sky-700"
+              }`}
+            >
+              {telegramMessage}
+            </p>
+          )}
           {storageNotice && (
             <p className="text-xs text-stone-500">{storageNotice}</p>
           )}
