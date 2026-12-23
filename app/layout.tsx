@@ -47,16 +47,22 @@ export default function RootLayout({
               </div>
             </Link>
 
-            <nav aria-label="Navigasi utama" className="flex items-center gap-2">
+            <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Link
                 href="/"
-                className="rounded-lg px-3.5 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 Dashboard
               </Link>
               <Link
+                href="/tilawah"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                Latihan Tilawah
+              </Link>
+              <Link
                 href="/leaderboard"
-                className="rounded-lg px-3.5 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
                 Leaderboard
               </Link>
