@@ -65,8 +65,9 @@ export function getAuthUrl(state?: string): string {
 }
 
 export function readStoredTokens(): StoredTokens | null {
-  if (process.env.GOOGLE_REFRESH_TOKEN) {
-    return { refresh_token: process.env.GOOGLE_REFRESH_TOKEN };
+  const envRefreshToken = process.env.GOOGLE_REFRESH_TOKEN?.trim();
+  if (envRefreshToken) {
+    return { refresh_token: envRefreshToken };
   }
 
   if (!fs.existsSync(TOKENS_FILE_PATH)) {
@@ -75,32 +76,42 @@ export function readStoredTokens(): StoredTokens | null {
 
   try {
     const raw = fs.readFileSync(TOKENS_FILE_PATH, "utf-8");
-    return JSON.parse(raw) as StoredTokens;
+    const parsed = JSON.parse(raw) as StoredTokens;
+    if (!parsed.refresh_token) return null;
+    return parsed;
   } catch {
     return null;
   }
 }
 
 export function saveTokens(tokens: StoredTokens): void {
-  const existing = fs.existsSync(TOKENS_FILE_PATH)
-    ? (() => {
-        try {
-          return JSON.parse(
-            fs.readFileSync(TOKENS_FILE_PATH, "utf-8")
-          ) as StoredTokens;
-        } catch {
-          return {};
-        }
-      })()
-    : {};
+  try {
+    const existing = fs.existsSync(TOKENS_FILE_PATH)
+      ? (() => {
+          try {
+            return JSON.parse(
+              fs.readFileSync(TOKENS_FILE_PATH, "utf-8")
+            ) as StoredTokens;
+          } catch {
+            return {};
+          }
+        })()
+      : {};
 
-  const merged: StoredTokens = {
-    ...existing,
-    ...tokens,
-    refresh_token: tokens.refresh_token ?? existing.refresh_token,
-  };
+    const merged: StoredTokens = {
+      ...existing,
+      ...tokens,
+      refresh_token: tokens.refresh_token ?? existing.refresh_token,
+    };
 
-  fs.writeFileSync(TOKENS_FILE_PATH, JSON.stringify(merged, null, 2), "utf-8");
+    fs.writeFileSync(
+      TOKENS_FILE_PATH,
+      JSON.stringify(merged, null, 2),
+      "utf-8"
+    );
+  } catch {
+    // Ignore write failure on read-only serverless filesystems (use GOOGLE_REFRESH_TOKEN env)
+  }
 }
 
 export async function exchangeCodeForTokens(
@@ -121,11 +132,49 @@ export async function exchangeCodeForTokens(
   return normalized;
 }
 
+function formatDriveError(error: unknown, fallbackMessage: string): Error {
+  if (error instanceof DriveAuthError) {
+    return error;
+  }
+
+  const errObj = error as {
+    code?: number | string;
+    status?: number;
+    message?: string;
+  };
+  const status = errObj?.status ?? (typeof errObj?.code === "number" ? errObj.code : undefined);
+  const rawMsg = errObj?.message ?? "";
+
+  if (status === 401 || rawMsg.includes("invalid_grant")) {
+    return new DriveAuthError(
+      "Token Google Drive kedaluwarsa atau tidak valid. Silakan perbarui GOOGLE_REFRESH_TOKEN."
+    );
+  }
+
+  if (status === 403 || status === 429 || rawMsg.toLowerCase().includes("quota")) {
+    return new Error(
+      "Batas kuota atau izin akses Google Drive terlampaui. Coba beberapa saat lagi."
+    );
+  }
+
+  if (
+    errObj?.code === "ENOTFOUND" ||
+    errObj?.code === "ETIMEDOUT" ||
+    errObj?.code === "ECONNRESET"
+  ) {
+    return new Error(
+      "Koneksi jaringan ke Google Drive gagal. Periksa koneksi internet Anda."
+    );
+  }
+
+  return new Error(rawMsg ? `${fallbackMessage}: ${rawMsg}` : fallbackMessage);
+}
+
 function getDriveClient(): drive_v3.Drive {
   const tokens = readStoredTokens();
   if (!tokens?.refresh_token) {
     throw new DriveAuthError(
-      "Refresh token Google Drive belum tersedia. Silakan otorisasi melalui /api/auth/google terlebih dahulu."
+      "Drive belum terotorisasi, silakan set GOOGLE_REFRESH_TOKEN di Vercel atau otorisasi melalui /api/auth/google."
     );
   }
 
@@ -143,31 +192,35 @@ export async function uploadJson<T = unknown>(
   fileName: string,
   data: T
 ): Promise<DriveFileSummary> {
-  const drive = getDriveClient();
-  const folderId = getFolderId();
+  try {
+    const drive = getDriveClient();
+    const folderId = getFolderId();
 
-  const res = await drive.files.create({
-    requestBody: {
-      name: fileName,
-      mimeType: "application/json",
-      parents: [folderId],
-    },
-    media: {
-      mimeType: "application/json",
-      body: JSON.stringify(data, null, 2),
-    },
-    fields: "id, name, modifiedTime",
-  });
+    const res = await drive.files.create({
+      requestBody: {
+        name: fileName,
+        mimeType: "application/json",
+        parents: [folderId],
+      },
+      media: {
+        mimeType: "application/json",
+        body: JSON.stringify(data, null, 2),
+      },
+      fields: "id, name, modifiedTime",
+    });
 
-  if (!res.data.id || !res.data.name) {
-    throw new Error("Gagal mengunggah file JSON ke Google Drive.");
+    if (!res.data.id || !res.data.name) {
+      throw new Error("Gagal mengunggah file JSON ke Google Drive.");
+    }
+
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      modifiedTime: res.data.modifiedTime,
+    };
+  } catch (error) {
+    throw formatDriveError(error, "Gagal mengunggah file JSON ke Google Drive");
   }
-
-  return {
-    id: res.data.id,
-    name: res.data.name,
-    modifiedTime: res.data.modifiedTime,
-  };
 }
 
 export async function uploadBinaryFile(
@@ -175,118 +228,138 @@ export async function uploadBinaryFile(
   mimeType: string,
   buffer: Buffer
 ): Promise<DriveFileSummary> {
-  const drive = getDriveClient();
-  const folderId = getFolderId();
+  try {
+    const drive = getDriveClient();
+    const folderId = getFolderId();
 
-  const res = await drive.files.create({
-    requestBody: {
-      name: fileName,
-      mimeType,
-      parents: [folderId],
-    },
-    media: {
-      mimeType,
-      body: Readable.from(buffer),
-    },
-    fields: "id, name, modifiedTime",
-  });
+    const res = await drive.files.create({
+      requestBody: {
+        name: fileName,
+        mimeType,
+        parents: [folderId],
+      },
+      media: {
+        mimeType,
+        body: Readable.from(buffer),
+      },
+      fields: "id, name, modifiedTime",
+    });
 
-  if (!res.data.id || !res.data.name) {
-    throw new Error("Gagal mengunggah file ke Google Drive.");
+    if (!res.data.id || !res.data.name) {
+      throw new Error("Gagal mengunggah file ke Google Drive.");
+    }
+
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      modifiedTime: res.data.modifiedTime,
+    };
+  } catch (error) {
+    throw formatDriveError(error, "Gagal mengunggah file ke Google Drive");
   }
-
-  return {
-    id: res.data.id,
-    name: res.data.name,
-    modifiedTime: res.data.modifiedTime,
-  };
 }
 
 export async function listJsonFiles(): Promise<DriveFileSummary[]> {
-  const drive = getDriveClient();
-  const folderId = getFolderId();
+  try {
+    const drive = getDriveClient();
+    const folderId = getFolderId();
 
-  const res = await drive.files.list({
-    q: `'${folderId}' in parents and mimeType = 'application/json' and trashed = false`,
-    fields: "files(id, name, modifiedTime)",
-    orderBy: "modifiedTime desc",
-    pageSize: 100,
-  });
+    const res = await drive.files.list({
+      q: `'${folderId}' in parents and mimeType = 'application/json' and trashed = false`,
+      fields: "files(id, name, modifiedTime)",
+      orderBy: "modifiedTime desc",
+      pageSize: 100,
+    });
 
-  const files = res.data.files ?? [];
-  return files
-    .filter((file): file is { id: string; name: string; modifiedTime?: string | null } =>
-      Boolean(file.id && file.name)
-    )
-    .map((file) => ({
-      id: file.id,
-      name: file.name,
-      modifiedTime: file.modifiedTime,
-    }));
+    const files = res.data.files ?? [];
+    return files
+      .filter((file): file is { id: string; name: string; modifiedTime?: string | null } =>
+        Boolean(file.id && file.name)
+      )
+      .map((file) => ({
+        id: file.id,
+        name: file.name,
+        modifiedTime: file.modifiedTime,
+      }));
+  } catch (error) {
+    throw formatDriveError(error, "Gagal membaca daftar file dari Google Drive");
+  }
 }
 
 export async function readJson<T = unknown>(fileId: string): Promise<T> {
-  const drive = getDriveClient();
+  try {
+    const drive = getDriveClient();
 
-  const res = await drive.files.get(
-    { fileId, alt: "media" },
-    { responseType: "json" }
-  );
+    const res = await drive.files.get(
+      { fileId, alt: "media" },
+      { responseType: "json" }
+    );
 
-  if (typeof res.data === "string") {
-    return JSON.parse(res.data) as T;
+    if (typeof res.data === "string") {
+      return JSON.parse(res.data) as T;
+    }
+
+    return res.data as T;
+  } catch (error) {
+    throw formatDriveError(error, "Gagal membaca file JSON dari Google Drive");
   }
-
-  return res.data as T;
 }
 
 export async function updateJson<T = unknown>(
   fileId: string,
   data: T
 ): Promise<DriveFileSummary> {
-  const drive = getDriveClient();
+  try {
+    const drive = getDriveClient();
 
-  const res = await drive.files.update({
-    fileId,
-    media: {
-      mimeType: "application/json",
-      body: JSON.stringify(data, null, 2),
-    },
-    fields: "id, name, modifiedTime",
-  });
+    const res = await drive.files.update({
+      fileId,
+      media: {
+        mimeType: "application/json",
+        body: JSON.stringify(data, null, 2),
+      },
+      fields: "id, name, modifiedTime",
+    });
 
-  if (!res.data.id || !res.data.name) {
-    throw new Error("Gagal memperbarui file JSON di Google Drive.");
+    if (!res.data.id || !res.data.name) {
+      throw new Error("Gagal memperbarui file JSON di Google Drive.");
+    }
+
+    return {
+      id: res.data.id,
+      name: res.data.name,
+      modifiedTime: res.data.modifiedTime,
+    };
+  } catch (error) {
+    throw formatDriveError(error, "Gagal memperbarui file JSON di Google Drive");
   }
-
-  return {
-    id: res.data.id,
-    name: res.data.name,
-    modifiedTime: res.data.modifiedTime,
-  };
 }
 
 export async function findFileByName(
   fileName: string
 ): Promise<DriveFileSummary | null> {
-  const drive = getDriveClient();
-  const folderId = getFolderId();
-  const escapedName = fileName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  try {
+    const drive = getDriveClient();
+    const folderId = getFolderId();
+    const escapedName = fileName.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
-  const res = await drive.files.list({
-    q: `'${folderId}' in parents and name = '${escapedName}' and trashed = false`,
-    fields: "files(id, name, modifiedTime)",
-    pageSize: 1,
-  });
+    const res = await drive.files.list({
+      q: `'${folderId}' in parents and name = '${escapedName}' and trashed = false`,
+      fields: "files(id, name, modifiedTime)",
+      pageSize: 1,
+    });
 
-  const file = res.data.files?.[0];
-  if (!file?.id || !file?.name) {
-    return null;
+    const file = res.data.files?.[0];
+    if (!file?.id || !file?.name) {
+      return null;
+    }
+
+    return {
+      id: file.id,
+      name: file.name,
+      modifiedTime: file.modifiedTime,
+    };
+  } catch (error) {
+    throw formatDriveError(error, "Gagal mencari file di Google Drive");
   }
-
-  return {
-    id: file.id,
-    name: file.name,
-    modifiedTime: file.modifiedTime,
-  };
 }

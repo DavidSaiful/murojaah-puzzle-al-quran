@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { getStoredRewardFallback, getStoredUserProfile } from "@/lib/reward";
 
 interface ScoreRecord {
   userId: string;
@@ -19,7 +20,7 @@ interface ScoreItem {
 export default function LeaderboardPage() {
   const [rows, setRows] = useState<ScoreRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -33,7 +34,7 @@ export default function LeaderboardPage() {
         };
 
         if (!res.ok) {
-          throw new Error(json.error || "Gagal memuat data leaderboard.");
+          throw new Error("DRIVE_UNAVAILABLE");
         }
 
         const list = (json.scores ?? [])
@@ -43,14 +44,27 @@ export default function LeaderboardPage() {
 
         if (active) {
           setRows(list);
-          setError(null);
+          setFallbackNotice(null);
         }
-      } catch (err) {
+      } catch {
         if (active) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Gagal terhubung ke server leaderboard."
+          const profile = getStoredUserProfile();
+          const localStats = getStoredRewardFallback();
+          setRows(
+            localStats.totalScore > 0 || localStats.sesiSelesai > 0
+              ? [
+                  {
+                    userId: profile.userId,
+                    name: profile.name,
+                    totalScore: localStats.totalScore,
+                    streak: localStats.streak,
+                    badges: localStats.badges,
+                  },
+                ]
+              : []
+          );
+          setFallbackNotice(
+            "Penyimpanan Google Drive belum terhubung — menampilkan data lokal dari browser."
           );
         }
       } finally {
@@ -86,10 +100,10 @@ export default function LeaderboardPage() {
         </Link>
       </div>
 
-      {error && (
+      {fallbackNotice && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p className="font-semibold">Tidak dapat memuat data dari Google Drive</p>
-          <p className="mt-0.5 text-xs text-amber-800">{error}</p>
+          <p className="font-semibold">Mode Lokal (Fallback)</p>
+          <p className="mt-0.5 text-xs text-amber-800">{fallbackNotice}</p>
         </div>
       )}
 

@@ -19,12 +19,14 @@ function handleError(error: unknown) {
   if (error instanceof DriveAuthError) {
     return NextResponse.json(
       { error: error.message, authUrl: "/api/auth/google" },
-      { status: 401 }
+      { status: 503 }
     );
   }
   const message =
-    error instanceof Error ? error.message : "Terjadi kesalahan pada server.";
-  return NextResponse.json({ error: message }, { status: 500 });
+    error instanceof Error
+      ? error.message
+      : "Layanan penyimpanan Google Drive sedang tidak tersedia.";
+  return NextResponse.json({ error: message }, { status: 503 });
 }
 
 export async function GET(request: NextRequest) {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import UserProfileBar from "@/components/UserProfileBar";
+import StorageStatusBadge from "@/components/StorageStatusBadge";
 
 interface AyatEntry {
   surah: string;
@@ -101,6 +102,7 @@ export default function DashboardPage() {
         </p>
       </section>
 
+      <StorageStatusBadge />
       <UserProfileBar />
 
       <section className="space-y-4">
