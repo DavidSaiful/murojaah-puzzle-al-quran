@@ -17,6 +17,54 @@ interface SurahSummary {
   contohArab: string;
 }
 
+interface SurahTheme {
+  icon: string;
+  label: string;
+}
+
+const SURAH_THEMES: Record<string, SurahTheme> = {
+  "Al-Fatihah": { icon: "📖", label: "Pembukaan" },
+  "Al-Ikhlas": { icon: "☝️", label: "Tauhid" },
+  "Al-Falaq": { icon: "🌅", label: "Waktu Fajar" },
+  "An-Nas": { icon: "🛡️", label: "Perlindungan" },
+  "Al-Kautsar": { icon: "💧", label: "Telaga Surga" },
+  "Al-Fil": { icon: "🐘", label: "Pasukan Gajah" },
+  Quraisy: { icon: "🐪", label: "Kafilah Dagang" },
+  "Al-Maun": { icon: "🤲", label: "Kepedulian" },
+  "Al-Kafirun": { icon: "🕊️", label: "Ketegasan Iman" },
+  "An-Nasr": { icon: "🚩", label: "Kemenangan" },
+  "Al-Masad": { icon: "🪢", label: "Sabut Tali" },
+  "An-Naba'": { icon: "📣", label: "Berita Besar" },
+  "An-Nazi'at": { icon: "✨", label: "Malaikat Pencabut" },
+  "'Abasa": { icon: "🙂", label: "Bermuka Masam" },
+  "At-Takwir": { icon: "☀️", label: "Menggulung" },
+  "Al-Infitar": { icon: "🌌", label: "Terbelah" },
+  "Al-Mutaffifin": { icon: "⚖️", label: "Timbangan" },
+  "Al-Insyiqaq": { icon: "🌠", label: "Langit Terbelah" },
+  "Al-Buruj": { icon: "🌌", label: "Gugusan Bintang" },
+  "At-Tariq": { icon: "⭐", label: "Bintang Malam" },
+  "Al-A'la": { icon: "🌟", label: "Yang Maha Tinggi" },
+  "Al-Gasyiyah": { icon: "☁️", label: "Hari Pembalasan" },
+  "Al-Fajr": { icon: "🌄", label: "Fajar" },
+  "Al-Balad": { icon: "🕌", label: "Negeri Makkah" },
+  "Asy-Syams": { icon: "🌞", label: "Matahari" },
+  "Al-Lail": { icon: "🌙", label: "Malam" },
+  "Ad-Duha": { icon: "🌤️", label: "Waktu Duha" },
+  "Al-Insyirah": { icon: "💚", label: "Kelapangan Hati" },
+  "At-Tin": { icon: "🫒", label: "Buah Tin" },
+  "Al-'Alaq": { icon: "✒️", label: "Pena & Ilmu" },
+  "Al-Qadr": { icon: "✨", label: "Lailatul Qadr" },
+  "Al-Bayyinah": { icon: "📜", label: "Bukti Nyata" },
+  "Az-Zalzalah": { icon: "🌍", label: "Guncangan Bumi" },
+  "Al-'Adiyat": { icon: "🐎", label: "Kuda Perang" },
+  "Al-Qari'ah": { icon: "⚡", label: "Hari Kiamat" },
+  "At-Takasur": { icon: "🪙", label: "Bermegah-megahan" },
+  "Al-'Asr": { icon: "⏳", label: "Waktu" },
+  "Al-Humazah": { icon: "💬", label: "Pengumpat" },
+};
+
+const DEFAULT_THEME: SurahTheme = { icon: "📖", label: "Surah" };
+
 export default function DashboardPage() {
   const entries = ayatData as AyatEntry[];
 
@@ -63,42 +111,56 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {daftarSurah.map((surah, idx) => (
-            <article
-              key={surah.nama}
-              className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-xs font-bold text-emerald-700">
-                    {idx + 1}
-                  </span>
-                  <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-600">
-                    {surah.jumlahAyat} Ayat
-                  </span>
+          {daftarSurah.map((surah, idx) => {
+            const theme = SURAH_THEMES[surah.nama] ?? DEFAULT_THEME;
+
+            return (
+              <article
+                key={surah.nama}
+                className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-sm font-bold text-white shadow-sm ring-4 ring-emerald-50"
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 truncate rounded-full border border-emerald-100 bg-emerald-50/80 px-2.5 py-1 text-xs font-medium text-emerald-800">
+                        <span aria-hidden="true">{theme.icon}</span>
+                        <span className="truncate">{theme.label}</span>
+                      </span>
+                    </div>
+
+                    <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-600">
+                      {surah.jumlahAyat} Ayat
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 text-lg font-bold text-stone-900">
+                    Surah {surah.nama}
+                  </h3>
+                  <p
+                    dir="rtl"
+                    className="mt-2 line-clamp-1 font-arabic text-xl leading-relaxed text-emerald-800"
+                  >
+                    {surah.contohArab}
+                  </p>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-stone-900">
-                  Surah {surah.nama}
-                </h3>
-                <p
-                  dir="rtl"
-                  className="mt-2 line-clamp-1 font-arabic text-xl leading-relaxed text-emerald-800"
-                >
-                  {surah.contohArab}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-stone-100">
-                <Link
-                  href={`/play/${surah.slug}`}
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
-                >
-                  Main
-                </Link>
-              </div>
-            </article>
-          ))}
+                <div className="mt-5 pt-4 border-t border-stone-100">
+                  <Link
+                    href={`/play/${surah.slug}`}
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+                  >
+                    Main
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
     </div>
