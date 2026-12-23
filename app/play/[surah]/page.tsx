@@ -5,6 +5,15 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import ayatData from "@/data/ayat.json";
 import AyatRecorder from "@/components/AyatRecorder";
+import {
+  getStoredRewardFallback,
+  getStoredUserProfile,
+  hitungBintang,
+  hitungLencana,
+  hitungPoin,
+  saveStoredRewardFallback,
+  updateStreak,
+} from "@/lib/reward";
 
 interface AyatEntry {
   surah: string;
@@ -65,9 +74,74 @@ export default function PlaySurahPage() {
   const [selesai, setSelesai] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [bonusAyatList, setBonusAyatList] = useState<number[]>([]);
+  const [benarCount, setBenarCount] = useState(0);
+  const [salahCount, setSalahCount] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [userProfile, setUserProfile] = useState({
+    userId: "guest",
+    name: "Peserta",
+  });
+  const [sessionSummary, setSessionSummary] = useState<{
+    sessionScore: number;
+    totalScore: number;
+    bintang: 1 | 2 | 3;
+    streak: number;
+    badges: string[];
+    waktuDetik: number;
+    syncNotice: string | null;
+  } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const sessionStartRef = useRef<number>(Date.now());
+  const prevStatsRef = useRef<{
+    totalScore: number;
+    sesiSelesai: number;
+  }>({ totalScore: 0, sesiSelesai: 0 });
 
   const currentAyat = ayatList[currentIndex];
+
+  useEffect(() => {
+    const profile = getStoredUserProfile();
+    setUserProfile(profile);
+    const fallback = getStoredRewardFallback();
+    prevStatsRef.current = {
+      totalScore: fallback.totalScore,
+      sesiSelesai: fallback.sesiSelesai,
+    };
+    setStreak(fallback.streak);
+
+    fetch(`/api/score?userId=${encodeURIComponent(profile.userId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          json: {
+            data?: {
+              totalScore?: number;
+              streak?: number;
+              sesiSelesai?: number;
+            } | null;
+          } | null
+        ) => {
+          if (json?.data) {
+            prevStatsRef.current = {
+              totalScore:
+                typeof json.data.totalScore === "number"
+                  ? json.data.totalScore
+                  : fallback.totalScore,
+              sesiSelesai:
+                typeof json.data.sesiSelesai === "number"
+                  ? json.data.sesiSelesai
+                  : fallback.sesiSelesai,
+            };
+            if (typeof json.data.streak === "number") {
+              setStreak(json.data.streak);
+            }
+          }
+        }
+      )
+      .catch(() => {
+        // use localStorage fallback
+      });
+  }, []);
 
   useEffect(() => {
     if (!currentAyat) return;
@@ -133,10 +207,99 @@ export default function PlaySurahPage() {
     if (userAnswer === correctAnswer) {
       setStatus("correct");
       setPoinSesi((prev) => prev + 10);
+      setBenarCount((prev) => prev + 1);
+      setStreak((prev) => updateStreak(prev, true));
     } else {
       setStatus("wrong");
       setPoinSesi((prev) => prev - 5);
+      setSalahCount((prev) => prev + 1);
+      setStreak((prev) => updateStreak(prev, false));
     }
+  };
+
+  const finalizeSession = async () => {
+    const waktuDetik = Math.max(
+      1,
+      Math.round((Date.now() - sessionStartRef.current) / 1000)
+    );
+    const rekamanValid = bonusAyatList.length > 0;
+    const sessionScore = hitungPoin({
+      benar: benarCount,
+      salah: salahCount,
+      waktuDetik,
+      rekamanValid,
+    });
+    const bintang = hitungBintang(waktuDetik);
+    const newTotalScore = prevStatsRef.current.totalScore + sessionScore;
+    const newSesiSelesai = prevStatsRef.current.sesiSelesai + 1;
+    const badges = hitungLencana({
+      totalScore: newTotalScore,
+      streak,
+      sesiSelesai: newSesiSelesai,
+    });
+
+    prevStatsRef.current = {
+      totalScore: newTotalScore,
+      sesiSelesai: newSesiSelesai,
+    };
+
+    saveStoredRewardFallback({
+      totalScore: newTotalScore,
+      streak,
+      badges,
+      sesiSelesai: newSesiSelesai,
+    });
+
+    let syncNotice: string | null = null;
+    try {
+      const [scoreRes, sessionRes] = await Promise.all([
+        fetch("/api/score", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: userProfile.userId,
+            name: userProfile.name,
+            totalScore: newTotalScore,
+            streak,
+            badges,
+            sesiSelesai: newSesiSelesai,
+            lastPlayed: new Date().toISOString(),
+          }),
+        }),
+        fetch("/api/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: userProfile.userId,
+            surah: ayatList[0].surah,
+            ayat: ayatList.length,
+            score: sessionScore,
+            waktu: waktuDetik,
+            bintang,
+            benar: benarCount,
+            salah: salahCount,
+          }),
+        }),
+      ]);
+
+      if (!scoreRes.ok || !sessionRes.ok) {
+        syncNotice =
+          "Disimpan ke penyimpanan lokal (sinkronisasi Google Drive belum aktif).";
+      }
+    } catch {
+      syncNotice =
+        "Disimpan ke penyimpanan lokal (sinkronisasi Google Drive gagal).";
+    }
+
+    setSessionSummary({
+      sessionScore,
+      totalScore: newTotalScore,
+      bintang,
+      streak,
+      badges,
+      waktuDetik,
+      syncNotice,
+    });
   };
 
   const handleNextAyat = () => {
@@ -144,6 +307,7 @@ export default function PlaySurahPage() {
       setCurrentIndex((prev) => prev + 1);
     } else {
       setSelesai(true);
+      void finalizeSession();
     }
   };
 
@@ -151,6 +315,10 @@ export default function PlaySurahPage() {
     setCurrentIndex(0);
     setPoinSesi(0);
     setBonusAyatList([]);
+    setBenarCount(0);
+    setSalahCount(0);
+    setSessionSummary(null);
+    sessionStartRef.current = Date.now();
     setSelesai(false);
   };
 
@@ -193,16 +361,63 @@ export default function PlaySurahPage() {
           .
         </p>
 
-        <div className="mt-6 rounded-xl bg-emerald-50 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-            Total Poin Sesi
-          </p>
-          <p className="mt-1 text-3xl font-extrabold text-emerald-900">
-            {poinSesi}
-          </p>
-          <p className="mt-1 text-xs text-emerald-700/80">
-            Poin bersifat sementara di sesi ini (belum disimpan).
-          </p>
+        <div className="mt-6 space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-xl bg-emerald-50 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                Poin Sesi
+              </p>
+              <p className="mt-1 text-2xl font-extrabold text-emerald-900">
+                {sessionSummary?.sessionScore ?? poinSesi}
+              </p>
+            </div>
+            <div className="rounded-xl bg-amber-50 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+                Bintang
+              </p>
+              <p className="mt-1 text-2xl font-extrabold text-amber-600">
+                {"★".repeat(sessionSummary?.bintang ?? 1)}
+              </p>
+            </div>
+            <div className="rounded-xl bg-teal-50 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+                Streak
+              </p>
+              <p className="mt-1 text-2xl font-extrabold text-teal-900">
+                {sessionSummary?.streak ?? streak}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium text-stone-600">
+                Total Akumulasi Poin
+              </span>
+              <span className="font-extrabold text-emerald-900">
+                {sessionSummary?.totalScore ?? poinSesi}
+              </span>
+            </div>
+
+            {sessionSummary && sessionSummary.badges.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 border-t border-stone-200 pt-3">
+                {sessionSummary.badges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {sessionSummary?.syncNotice && (
+              <p className="mt-2 text-xs text-stone-500">
+                {sessionSummary.syncNotice}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">

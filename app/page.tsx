@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
+import UserProfileBar from "@/components/UserProfileBar";
 
 interface AyatEntry {
   surah: string;
@@ -99,6 +100,8 @@ export default function DashboardPage() {
           Susun potongan kata bahasa Arab hingga membentuk ayat yang benar.
         </p>
       </section>
+
+      <UserProfileBar />
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
