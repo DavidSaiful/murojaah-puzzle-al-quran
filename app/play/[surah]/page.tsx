@@ -98,6 +98,22 @@ export default function PlaySurahPage() {
     sesiSelesai: number;
   }>({ totalScore: 0, sesiSelesai: 0 });
 
+  const recorderSectionRef = useRef<HTMLDivElement | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage((prev) => (prev === msg ? null : prev)), 3500);
+  };
+
+  const handleRecordNow = () => {
+    recorderSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    showToast("Silakan tekan tombol Rekam Bacaan di bawah untuk memulai.");
+  };
+
   const currentAyat = ayatList[currentIndex];
 
   useEffect(() => {
@@ -575,7 +591,8 @@ export default function PlaySurahPage() {
               surah={currentAyat.surah}
               nomorAyat={currentAyat.nomorAyat}
               showLegend
-              className="mt-1 text-xl text-emerald-900"
+              onRecordNow={handleRecordNow}
+              className="mt-1 text-2xl text-emerald-900"
             />
             <p className="text-sm text-emerald-900/90">
               {currentAyat.arti}
@@ -626,13 +643,24 @@ export default function PlaySurahPage() {
         </div>
       </div>
 
-      <AyatRecorder
-        surah={currentAyat.surah}
-        nomorAyat={currentAyat.nomorAyat}
-        isAnswerCorrect={status === "correct"}
-        bonusClaimed={bonusAyatList.includes(currentAyat.nomorAyat)}
-        onValidRecordingBonus={handleValidRecordingBonus}
-      />
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-40 rounded-xl bg-emerald-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg"
+        >
+          {toastMessage}
+        </div>
+      )}
+
+      <div ref={recorderSectionRef}>
+        <AyatRecorder
+          surah={currentAyat.surah}
+          nomorAyat={currentAyat.nomorAyat}
+          isAnswerCorrect={status === "correct"}
+          bonusClaimed={bonusAyatList.includes(currentAyat.nomorAyat)}
+          onValidRecordingBonus={handleValidRecordingBonus}
+        />
+      </div>
     </div>
   );
 }

@@ -71,6 +71,7 @@ function formatDuration(totalSeconds: number): string {
 interface AyatCardProps {
   ayat: AyatEntry;
   tajwidEnabled: boolean;
+  onRecordNow: () => void;
   speechSupported: boolean;
   speechLang: "ar-SA" | "id-ID";
   isActiveAudio: boolean;
@@ -84,6 +85,7 @@ interface AyatCardProps {
 function TilawahAyatCard({
   ayat,
   tajwidEnabled,
+  onRecordNow,
   speechSupported,
   speechLang,
   isActiveAudio,
@@ -247,6 +249,7 @@ function TilawahAyatCard({
           surah={ayat.surah}
           nomorAyat={ayat.nomorAyat}
           enabled={tajwidEnabled}
+          onRecordNow={onRecordNow}
           className="text-2xl sm:text-3xl leading-loose text-emerald-950 text-right"
         />
         <p className="text-sm font-medium italic text-emerald-800">
@@ -401,6 +404,21 @@ export default function TilawahPage() {
 
   const listContainerRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
+  const recorderPanelRef = useRef<HTMLDivElement | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage((prev) => (prev === msg ? null : prev)), 3500);
+  };
+
+  const handleRecordNow = () => {
+    recorderPanelRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+    showToast("Silakan tekan tombol Rekam Bacaan di panel atas.");
+  };
 
   useEffect(() => {
     setSpeechSupported(getSpeechRecognitionCtor() !== null);
@@ -714,9 +732,12 @@ export default function TilawahPage() {
           </div>
         </div>
 
-        {tajwidEnabled && <TajwidLegend />}
+        {tajwidEnabled && <TajwidLegend onRecordNow={handleRecordNow} />}
 
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
+        <div
+          ref={recorderPanelRef}
+          className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
@@ -834,6 +855,7 @@ export default function TilawahPage() {
               key={`${selectedSurah}-${ayat.nomorAyat}`}
               ayat={ayat}
               tajwidEnabled={tajwidEnabled}
+              onRecordNow={handleRecordNow}
               speechSupported={speechSupported}
               speechLang={speechLang}
               isActiveAudio={activeAudioAyat === ayat.nomorAyat}
@@ -867,6 +889,15 @@ export default function TilawahPage() {
           </button>
         </div>
       </div>
+
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-40 rounded-xl bg-emerald-800 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg"
+        >
+          {toastMessage}
+        </div>
+      )}
     </div>
   );
 }

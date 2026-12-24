@@ -16,14 +16,17 @@ export interface TajwidRuleDetail {
   colorLabel: string;
   color: string;
   description: string;
+  exampleText: string;
+  exampleSurah: string;
+  exampleAyat: number;
 }
 
 export const TAJWID_COLORS = {
   MERAH: "#dc2626",
-  HIJAU: "#16a34a",
-  BIRU_CYAN: "#0891b2",
+  HIJAU: "#15803d",
+  BIRU_CYAN: "#0369a1",
   BIRU_PEKAT: "#1e3a8a",
-  MAGENTA: "#db2777",
+  MAGENTA: "#be185d",
   KREM_BG: "#fef3c7",
 } as const;
 
@@ -33,114 +36,171 @@ export const TAJWID_RULE_DETAILS: Record<string, TajwidRuleDetail> = {
     colorLabel: "Merah",
     color: TAJWID_COLORS.MERAH,
     description: "Nun mati/tanwin bertemu ل atau ر, dilebur tanpa dengung.",
+    exampleText: "كُفُوًا أَحَدٌ / خَيْرٌ لَّكَ",
+    exampleSurah: "Ad-Duha",
+    exampleAyat: 4,
   },
   "Idgham Mutajanisain": {
     name: "Idgham Mutajanisain",
     colorLabel: "Merah",
     color: TAJWID_COLORS.MERAH,
     description: "Dua huruf berbeda makhraj tetapi sama sifat, dilebur.",
+    exampleText: "قَد تَّبَيَّنَ",
+    exampleSurah: "Al-Bayyinah",
+    exampleAyat: 1,
   },
   "Idgham Mutaqaribain": {
     name: "Idgham Mutaqaribain",
     colorLabel: "Merah",
     color: TAJWID_COLORS.MERAH,
     description: "Dua huruf berdekatan makhraj/sifat, dilebur.",
+    exampleText: "بَل رَّفَعَهُ",
+    exampleSurah: "Al-Mutaffifin",
+    exampleAyat: 14,
   },
   "Idgham Mutamatsilain": {
     name: "Idgham Mutamatsilain",
     colorLabel: "Merah",
     color: TAJWID_COLORS.MERAH,
     description: "Dua huruf sama dilebur.",
+    exampleText: "عَلَيْهِم مُّؤْصَدَةٌ",
+    exampleSurah: "Al-Humazah",
+    exampleAyat: 8,
   },
   "Mad Jaiz Munfasil": {
     name: "Mad Jaiz Munfasil",
     colorLabel: "Hijau",
     color: TAJWID_COLORS.HIJAU,
     description: "Mad bertemu hamzah di kata berikutnya (boleh 2–5 harakat).",
+    exampleText: "إِنَّا أَعْطَيْنَاكَ",
+    exampleSurah: "Al-Kautsar",
+    exampleAyat: 1,
   },
   "Mad Silah Thawilah": {
     name: "Mad Silah Thawilah",
     colorLabel: "Hijau",
     color: TAJWID_COLORS.HIJAU,
     description: "Ha' dhamir bertemu hamzah, dipanjangkan.",
+    exampleText: "مَالَهُۥ أَخْلَدَهُۥ",
+    exampleSurah: "Al-Humazah",
+    exampleAyat: 3,
   },
   "Ikhfa' Haqiqi": {
     name: "Ikhfa' Haqiqi",
     colorLabel: "Hijau",
     color: TAJWID_COLORS.HIJAU,
     description: "Nun mati/tanwin bertemu 15 huruf ikhfa, dibaca samar + dengung.",
+    exampleText: "مِن شَرِّ مَا خَلَقَ",
+    exampleSurah: "Al-Falaq",
+    exampleAyat: 2,
   },
   "Ikhfa' Syafawi": {
     name: "Ikhfa' Syafawi",
     colorLabel: "Hijau",
     color: TAJWID_COLORS.HIJAU,
     description: "Mim mati bertemu ب, dibaca samar + dengung.",
+    exampleText: "تَرْمِيهِم بِحِجَارَةٍ",
+    exampleSurah: "Al-Fil",
+    exampleAyat: 4,
   },
   "Mad Wajib Muttasil": {
     name: "Mad Wajib Muttasil",
     colorLabel: "Biru Cyan",
     color: TAJWID_COLORS.BIRU_CYAN,
     description: "Mad bertemu hamzah dalam satu kata (wajib 4–5 harakat).",
+    exampleText: "إِذَا جَاءَ نَصْرُ اللَّهِ",
+    exampleSurah: "An-Nasr",
+    exampleAyat: 1,
   },
   Iqlab: {
     name: "Iqlab",
     colorLabel: "Biru Cyan",
     color: TAJWID_COLORS.BIRU_CYAN,
     description: "Nun mati/tanwin bertemu ب, berubah jadi mim + dengung.",
+    exampleText: "لَيُنبَذَنَّ فِي الْحُطَمَةِ",
+    exampleSurah: "Al-Humazah",
+    exampleAyat: 4,
   },
   Qalqalah: {
     name: "Qalqalah",
     colorLabel: "Biru Pekat",
     color: TAJWID_COLORS.BIRU_PEKAT,
     description: "Huruf ق ط ب ج د ketika sukun/mati, dibaca memantul.",
+    exampleText: "قُلْ هُوَ اللَّهُ أَحَدٌ",
+    exampleSurah: "Al-Ikhlas",
+    exampleAyat: 1,
   },
   Gunnah: {
     name: "Gunnah",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Dengung pada نّ / مّ.",
+    exampleText: "مِنَ الْجِنَّةِ وَالنَّاسِ",
+    exampleSurah: "An-Nas",
+    exampleAyat: 6,
   },
   "Idgham Bighunnah": {
     name: "Idgham Bighunnah",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Nun mati/tanwin bertemu ي ن م و, dilebur dengan dengung.",
+    exampleText: "فِي عَمَدٍ مُّمَدَّدَةٍ",
+    exampleSurah: "Al-Humazah",
+    exampleAyat: 9,
   },
   "Idgham Mimi": {
     name: "Idgham Mimi",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Mim mati bertemu م, dilebur dengan dengung.",
+    exampleText: "أَطْعَمَهُم مِّن جُوعٍ",
+    exampleSurah: "Quraisy",
+    exampleAyat: 4,
   },
   "Mad Farq": {
     name: "Mad Farq",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Mad panjang untuk membedakan istifham (أٓلذَّكَرَيْن).",
+    exampleText: "ءَآلذَّكَرَيْنِ",
+    exampleSurah: "Al-Ikhlas",
+    exampleAyat: 1,
   },
   "Mad Lazim Muthaqqal Kilmi": {
     name: "Mad Lazim Muthaqqal Kilmi",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Mad bertemu tasydid dalam satu kata, wajib 6 harakat.",
+    exampleText: "وَلَا الضَّالِّينَ",
+    exampleSurah: "Al-Fatihah",
+    exampleAyat: 7,
   },
   "Mad Lazim MusaQQal Kilmi": {
     name: "Mad Lazim MusaQQal Kilmi",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Variasi penulisan Muthaqqal Kilmi.",
+    exampleText: "وَلَا الضَّالِّينَ",
+    exampleSurah: "Al-Fatihah",
+    exampleAyat: 7,
   },
   "Mad Lazim Harfi Musyabba": {
     name: "Mad Lazim Harfi Musyabba",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Mad pada huruf muqatta'ah yang dibaca panjang.",
+    exampleText: "الم / ق / ن",
+    exampleSurah: "Al-Fatihah",
+    exampleAyat: 1,
   },
   "Mad Lazim Harfi Mukhaffaf": {
     name: "Mad Lazim Harfi Mukhaffaf",
     colorLabel: "Magenta",
     color: TAJWID_COLORS.MAGENTA,
     description: "Mad pada huruf muqatta'ah yang tidak ditasyid.",
+    exampleText: "حم / طه / يس",
+    exampleSurah: "Al-Fatihah",
+    exampleAyat: 1,
   },
 };
 
@@ -329,7 +389,10 @@ export function segmentAyatTajwid(teksArab: string): TajwidSegment[] {
 
     if (isMadLetter && nextG) {
       if (nextG.marks.includes(SHADDAH)) {
-        rules[i] = { rule: "Mad Lazim", color: TAJWID_COLORS.MAGENTA };
+        rules[i] = {
+          rule: "Mad Lazim Muthaqqal Kilmi",
+          color: TAJWID_COLORS.MAGENTA,
+        };
         continue;
       }
       if (HAMZAH_LETTERS.has(nextG.base)) {
