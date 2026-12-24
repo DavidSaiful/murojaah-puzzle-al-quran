@@ -2,6 +2,7 @@ import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import UserProfileBar from "@/components/UserProfileBar";
 import StorageStatusBadge from "@/components/StorageStatusBadge";
+import { formatSurahLabel, sortSurahsByMushaf } from "@/lib/surahOrder";
 
 interface AyatEntry {
   surah: string;
@@ -85,7 +86,7 @@ export default function DashboardPage() {
     }
   }
 
-  const daftarSurah = Array.from(surahMap.values());
+  const daftarSurah = sortSurahsByMushaf(Array.from(surahMap.values()));
 
   return (
     <div className="space-y-8">
@@ -116,7 +117,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {daftarSurah.map((surah, idx) => {
+          {daftarSurah.map((surah) => {
             const theme = SURAH_THEMES[surah.nama] ?? DEFAULT_THEME;
 
             return (
@@ -131,7 +132,7 @@ export default function DashboardPage() {
                         aria-hidden="true"
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-sm font-bold text-white shadow-sm ring-4 ring-emerald-50"
                       >
-                        {idx + 1}
+                        {surah.nomorSurat}
                       </span>
                       <span className="inline-flex items-center gap-1.5 truncate rounded-full border border-emerald-100 bg-emerald-50/80 px-2.5 py-1 text-xs font-medium text-emerald-800">
                         <span aria-hidden="true">{theme.icon}</span>
@@ -145,7 +146,7 @@ export default function DashboardPage() {
                   </div>
 
                   <h3 className="mt-4 text-lg font-bold text-stone-900">
-                    Surah {surah.nama}
+                    {formatSurahLabel(surah.nama)}
                   </h3>
                   <p
                     dir="rtl"

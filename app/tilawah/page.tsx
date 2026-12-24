@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import { getStoredUserProfile } from "@/lib/reward";
+import { formatSurahLabel, sortSurahsByMushaf } from "@/lib/surahOrder";
 import {
   evaluateRecitation,
   RecitationEvaluation,
@@ -355,10 +356,12 @@ export default function TilawahPage() {
     for (const item of entries) {
       map.set(item.surah, (map.get(item.surah) ?? 0) + 1);
     }
-    return Array.from(map.entries()).map(([nama, jumlahAyat]) => ({
-      nama,
-      jumlahAyat,
-    }));
+    return sortSurahsByMushaf(
+      Array.from(map.entries()).map(([nama, jumlahAyat]) => ({
+        nama,
+        jumlahAyat,
+      }))
+    );
   }, [entries]);
 
   const [selectedSurah, setSelectedSurah] = useState<string>(
@@ -616,7 +619,7 @@ export default function TilawahPage() {
               Latihan Tilawah Mandiri
             </span>
             <h1 className="mt-2 text-2xl font-bold tracking-tight">
-              Surah {selectedSurah} &mdash; {ayatList.length} Ayat
+              {formatSurahLabel(selectedSurah)} &mdash; {ayatList.length} Ayat
             </h1>
             <p className="mt-1 text-sm text-emerald-50/90">
               Baca seluruh ayat dari ayat 1 hingga akhir, rekam satu surah
@@ -649,7 +652,7 @@ export default function TilawahPage() {
             >
               {surahOptions.map((item) => (
                 <option key={item.nama} value={item.nama}>
-                  Surah {item.nama} ({item.jumlahAyat} Ayat)
+                  {formatSurahLabel(item.nama)} ({item.jumlahAyat} Ayat)
                 </option>
               ))}
             </select>
