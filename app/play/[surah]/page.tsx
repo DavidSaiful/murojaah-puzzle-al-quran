@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import ayatData from "@/data/ayat.json";
 import AyatRecorder from "@/components/AyatRecorder";
 import AyatTajwid from "@/components/AyatTajwid";
+import SurahPlayer from "@/components/SurahPlayer";
 import {
   getStoredRewardFallback,
   getStoredUserProfile,
@@ -74,6 +75,8 @@ export default function PlaySurahPage() {
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [selesai, setSelesai] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showFullPlayer, setShowFullPlayer] = useState(false);
+  const [stopPlayerSignal, setStopPlayerSignal] = useState(0);
   const [bonusAyatList, setBonusAyatList] = useState<number[]>([]);
   const [benarCount, setBenarCount] = useState(0);
   const [salahCount, setSalahCount] = useState(0);
@@ -351,6 +354,7 @@ export default function PlaySurahPage() {
     if (!audio) return;
 
     if (audio.paused) {
+      setStopPlayerSignal((prev) => prev + 1);
       try {
         await audio.play();
       } catch {
@@ -474,13 +478,38 @@ export default function PlaySurahPage() {
           </p>
         </div>
 
-        <div className="rounded-xl bg-emerald-50 px-4 py-2.5 text-right">
-          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-            Poin Sesi
-          </p>
-          <p className="text-2xl font-extrabold text-emerald-900">{poinSesi}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowFullPlayer((prev) => !prev)}
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+          >
+            {showFullPlayer ? "Tutup Pemutar Surah" : "Putar Surah Penuh"}
+          </button>
+
+          <div className="rounded-xl bg-emerald-50 px-4 py-2.5 text-right">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              Poin Sesi
+            </p>
+            <p className="text-2xl font-extrabold text-emerald-900">
+              {poinSesi}
+            </p>
+          </div>
         </div>
       </div>
+
+      {showFullPlayer && (
+        <SurahPlayer
+          surahName={currentAyat.surah}
+          ayatList={ayatList}
+          externalStopSignal={stopPlayerSignal}
+          onPlayStart={() => {
+            if (audioRef.current && !audioRef.current.paused) {
+              audioRef.current.pause();
+            }
+          }}
+        />
+      )}
 
       <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-6">
         <div className="rounded-xl bg-stone-50 p-4 border border-stone-100">

@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import AyatTajwid from "@/components/AyatTajwid";
+import SurahPlayer from "@/components/SurahPlayer";
 import {
   getStoredRewardFallback,
   getStoredUserProfile,
@@ -106,6 +107,7 @@ export default function SambungAyatPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [tajwidEnabled, setTajwidEnabled] = useState(true);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [stopPlayerSignal, setStopPlayerSignal] = useState(0);
   const tilawahAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Single surah recording state
@@ -260,6 +262,7 @@ export default function SambungAyatPage() {
     const audio = tilawahAudioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      setStopPlayerSignal((prev) => prev + 1);
       try {
         await audio.play();
       } catch {
@@ -894,6 +897,17 @@ export default function SambungAyatPage() {
           </p>
         )}
       </section>
+
+      <SurahPlayer
+        surahName={selectedSurah}
+        ayatList={ayatList}
+        externalStopSignal={stopPlayerSignal}
+        onPlayStart={() => {
+          if (tilawahAudioRef.current && !tilawahAudioRef.current.paused) {
+            tilawahAudioRef.current.pause();
+          }
+        }}
+      />
 
       {currentAyat && (
         <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">

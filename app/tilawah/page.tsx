@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import AyatTajwid, { TajwidLegend } from "@/components/AyatTajwid";
+import SurahPlayer from "@/components/SurahPlayer";
 import { getStoredUserProfile } from "@/lib/reward";
 import { formatSurahLabel, sortSurahsByMushaf } from "@/lib/surahOrder";
 import {
@@ -378,6 +379,7 @@ export default function TilawahPage() {
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechLang, setSpeechLang] = useState<"ar-SA" | "id-ID">("ar-SA");
   const [activeAudioAyat, setActiveAudioAyat] = useState<number | null>(null);
+  const [stopPlayerSignal, setStopPlayerSignal] = useState(0);
   const [evaluations, setEvaluations] = useState<
     Record<number, RecitationEvaluation>
   >({});
@@ -845,6 +847,13 @@ export default function TilawahPage() {
         )}
       </section>
 
+      <SurahPlayer
+        surahName={selectedSurah}
+        ayatList={ayatList}
+        externalStopSignal={stopPlayerSignal}
+        onPlayStart={() => setActiveAudioAyat(null)}
+      />
+
       <div className="relative">
         <div
           ref={listContainerRef}
@@ -859,7 +868,10 @@ export default function TilawahPage() {
               speechSupported={speechSupported}
               speechLang={speechLang}
               isActiveAudio={activeAudioAyat === ayat.nomorAyat}
-              onAudioPlay={(num) => setActiveAudioAyat(num)}
+              onAudioPlay={(num) => {
+                setActiveAudioAyat(num);
+                setStopPlayerSignal((prev) => prev + 1);
+              }}
               onAudioPause={(num) => {
                 setActiveAudioAyat((prev) => (prev === num ? null : prev));
               }}
