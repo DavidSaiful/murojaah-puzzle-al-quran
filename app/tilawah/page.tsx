@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
+import AyatTajwid, { TajwidLegend } from "@/components/AyatTajwid";
 import { getStoredUserProfile } from "@/lib/reward";
 import { formatSurahLabel, sortSurahsByMushaf } from "@/lib/surahOrder";
 import {
@@ -69,6 +70,7 @@ function formatDuration(totalSeconds: number): string {
 
 interface AyatCardProps {
   ayat: AyatEntry;
+  tajwidEnabled: boolean;
   speechSupported: boolean;
   speechLang: "ar-SA" | "id-ID";
   isActiveAudio: boolean;
@@ -81,6 +83,7 @@ interface AyatCardProps {
 
 function TilawahAyatCard({
   ayat,
+  tajwidEnabled,
   speechSupported,
   speechLang,
   isActiveAudio,
@@ -239,12 +242,13 @@ function TilawahAyatCard({
       </div>
 
       <div className="rounded-xl bg-emerald-50/50 border border-emerald-100 p-4 space-y-2">
-        <p
-          dir="rtl"
-          className="font-arabic text-2xl sm:text-3xl leading-loose text-emerald-950 text-right"
-        >
-          {ayat.teksArab}
-        </p>
+        <AyatTajwid
+          teksArab={ayat.teksArab}
+          surah={ayat.surah}
+          nomorAyat={ayat.nomorAyat}
+          enabled={tajwidEnabled}
+          className="text-2xl sm:text-3xl leading-loose text-emerald-950 text-right"
+        />
         <p className="text-sm font-medium italic text-emerald-800">
           {ayat.teksLatin}
         </p>
@@ -367,6 +371,7 @@ export default function TilawahPage() {
   const [selectedSurah, setSelectedSurah] = useState<string>(
     surahOptions[0]?.nama ?? ""
   );
+  const [tajwidEnabled, setTajwidEnabled] = useState(true);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechLang, setSpeechLang] = useState<"ar-SA" | "id-ID">("ar-SA");
   const [activeAudioAyat, setActiveAudioAyat] = useState<number | null>(null);
@@ -680,7 +685,18 @@ export default function TilawahPage() {
             </div>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTajwidEnabled((prev) => !prev)}
+              className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+                tajwidEnabled
+                  ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                  : "border-stone-300 bg-white text-stone-600"
+              }`}
+            >
+              Warna Tajwid: {tajwidEnabled ? "Aktif" : "Nonaktif"}
+            </button>
             <button
               type="button"
               onClick={handleScrollTop}
@@ -697,6 +713,8 @@ export default function TilawahPage() {
             </button>
           </div>
         </div>
+
+        {tajwidEnabled && <TajwidLegend />}
 
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -815,6 +833,7 @@ export default function TilawahPage() {
             <TilawahAyatCard
               key={`${selectedSurah}-${ayat.nomorAyat}`}
               ayat={ayat}
+              tajwidEnabled={tajwidEnabled}
               speechSupported={speechSupported}
               speechLang={speechLang}
               isActiveAudio={activeAudioAyat === ayat.nomorAyat}

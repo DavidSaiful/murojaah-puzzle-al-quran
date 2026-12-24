@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import ayatData from "@/data/ayat.json";
 import AyatRecorder from "@/components/AyatRecorder";
+import AyatTajwid from "@/components/AyatTajwid";
 import {
   getStoredRewardFallback,
   getStoredUserProfile,
@@ -567,12 +568,16 @@ export default function PlaySurahPage() {
         </div>
 
         {status === "correct" && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2">
             <p className="font-bold">Benar! (+10 poin)</p>
-            <p dir="rtl" className="mt-1 font-arabic text-xl text-emerald-800">
-              {currentAyat.teksArab}
-            </p>
-            <p className="mt-2 text-sm text-emerald-900/90">
+            <AyatTajwid
+              teksArab={currentAyat.teksArab}
+              surah={currentAyat.surah}
+              nomorAyat={currentAyat.nomorAyat}
+              showLegend
+              className="mt-1 text-xl text-emerald-900"
+            />
+            <p className="text-sm text-emerald-900/90">
               {currentAyat.arti}
             </p>
           </div>

@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
+import AyatTajwid from "@/components/AyatTajwid";
 import {
   getStoredRewardFallback,
   getStoredUserProfile,
@@ -103,6 +104,7 @@ export default function SambungAyatPage() {
   }, [entries, selectedSurah]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [tajwidEnabled, setTajwidEnabled] = useState(true);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const tilawahAudioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -729,6 +731,18 @@ export default function SambungAyatPage() {
               </select>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => setTajwidEnabled((prev) => !prev)}
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
+              tajwidEnabled
+                ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                : "border-stone-300 bg-white text-stone-600"
+            }`}
+          >
+            Warna Tajwid: {tajwidEnabled ? "Aktif" : "Nonaktif"}
+          </button>
         </div>
 
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
@@ -891,12 +905,14 @@ export default function SambungAyatPage() {
           </div>
 
           <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5 space-y-2">
-            <p
-              dir="rtl"
-              className="font-arabic text-2xl sm:text-3xl leading-loose text-emerald-950 text-right"
-            >
-              {currentAyat.teksArab}
-            </p>
+            <AyatTajwid
+              teksArab={currentAyat.teksArab}
+              surah={currentAyat.surah}
+              nomorAyat={currentAyat.nomorAyat}
+              enabled={tajwidEnabled}
+              showLegend={tajwidEnabled}
+              className="text-2xl sm:text-3xl leading-loose text-emerald-950 text-right"
+            />
             <p className="text-sm font-medium italic text-emerald-800">
               {currentAyat.teksLatin}
             </p>
