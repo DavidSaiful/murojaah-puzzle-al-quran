@@ -124,6 +124,8 @@ export default function SambungAyatPage() {
   // Auto-correction & manual fallback state
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechLang, setSpeechLang] = useState<"ar-SA" | "id-ID">("ar-SA");
+  const [isListening, setIsListening] = useState(false);
+  const [liveTranscript, setLiveTranscript] = useState("");
   const [isCorrecting, setIsCorrecting] = useState(false);
   const [detectedText, setDetectedText] = useState("");
   const [manualText, setManualText] = useState("");
@@ -139,7 +141,9 @@ export default function SambungAyatPage() {
   const objectUrlRef = useRef<string | null>(null);
   const sessionStartRef = useRef<number>(Date.now());
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-  const liveTranscriptRef = useRef<string>("");
+  const isRecordingRef = useRef<boolean>(false);
+  const finalTranscriptRef = useRef<string>("");
+  const interimTranscriptRef = useRef<string>("");
 
   useEffect(() => {
     setSpeechSupported(getSpeechRecognitionCtor() !== null);
@@ -157,17 +161,21 @@ export default function SambungAyatPage() {
   };
 
   const stopRecognition = () => {
+    isRecordingRef.current = false;
     if (recognitionRef.current) {
       try {
+        recognitionRef.current.onend = null;
         recognitionRef.current.stop();
       } catch {
         // ignore
       }
       recognitionRef.current = null;
     }
+    setIsListening(false);
   };
 
   const clearRecording = () => {
+    isRecordingRef.current = false;
     if (
       mediaRecorderRef.current &&
       mediaRecorderRef.current.state !== "inactive"
@@ -182,7 +190,9 @@ export default function SambungAyatPage() {
       objectUrlRef.current = null;
     }
     recordedBlobRef.current = null;
-    liveTranscriptRef.current = "";
+    finalTranscriptRef.current = "";
+    interimTranscriptRef.current = "";
+    setLiveTranscript("");
     setRecordedUrl(null);
     setRecordedTimestamp(null);
     setIsRecording(false);
@@ -387,35 +397,74 @@ export default function SambungAyatPage() {
   };
 
   const startLiveSpeechCapture = () => {
-    liveTranscriptRef.current = "";
+    finalTranscriptRef.current = "";
+    interimTranscriptRef.current = "";
+    setLiveTranscript("");
+
     const SpeechCtor = getSpeechRecognitionCtor();
     if (!SpeechCtor) return;
 
-    try {
-      const recognition = new SpeechCtor();
-      recognition.lang = speechLang;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
+    const launchRecognition = () => {
+      try {
+        const recognition = new SpeechCtor();
+        recognition.lang = speechLang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
 
-      recognition.onresult = (event: SpeechRecognitionEventLike) => {
-        const parts: string[] = [];
-        for (let i = 0; i < event.results.length; i++) {
-          const text = event.results[i]?.[0]?.transcript;
-          if (text) parts.push(text);
-        }
-        liveTranscriptRef.current = parts.join(" ").trim();
-      };
+        recognition.onresult = (event: SpeechRecognitionEventLike) => {
+          let sessionFinal = "";
+          let sessionInterim = "";
 
-      recognition.onerror = () => {
-        // Fallback handled after recording stops if transcript is empty
-      };
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            const text = res?.[0]?.transcript ?? "";
+            if (!text) continue;
+            if (res.isFinal) {
+              sessionFinal += ` ${text}`;
+            } else {
+              sessionInterim += ` ${text}`;
+            }
+          }
 
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch {
-      // Ignore if simultaneous mic capture is blocked on this device
-    }
+          if (sessionFinal.trim()) {
+            const base = finalTranscriptRef.current;
+            finalTranscriptRef.current = base
+              ? `${base} ${sessionFinal.trim()}`
+              : sessionFinal.trim();
+          }
+          interimTranscriptRef.current = sessionInterim.trim();
+
+          const combined = [
+            finalTranscriptRef.current,
+            interimTranscriptRef.current,
+          ]
+            .filter(Boolean)
+            .join(" ");
+          setLiveTranscript(combined);
+        };
+
+        recognition.onerror = () => {
+          setIsListening(false);
+        };
+
+        recognition.onend = () => {
+          if (isRecordingRef.current) {
+            launchRecognition();
+          } else {
+            setIsListening(false);
+          }
+        };
+
+        recognitionRef.current = recognition;
+        setIsListening(true);
+        recognition.start();
+      } catch {
+        setIsListening(false);
+      }
+    };
+
+    launchRecognition();
   };
 
   const startSurahRecording = async (advanceFromIntro = false) => {
@@ -447,6 +496,7 @@ export default function SambungAyatPage() {
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
       recorder.onstop = () => {
+        isRecordingRef.current = false;
         stopTracksAndTimer();
         stopRecognition();
         const blob = new Blob(chunksRef.current, {
@@ -461,7 +511,13 @@ export default function SambungAyatPage() {
 
         setIsCorrecting(true);
         setTimeout(() => {
-          const captured = liveTranscriptRef.current.trim();
+          const captured = [
+            finalTranscriptRef.current,
+            interimTranscriptRef.current,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .trim();
           const hasSpeechApi = getSpeechRecognitionCtor() !== null;
 
           if (!hasSpeechApi) {
@@ -491,6 +547,7 @@ export default function SambungAyatPage() {
 
       mediaRecorderRef.current = recorder;
       recorder.start();
+      isRecordingRef.current = true;
       sessionStartRef.current = Date.now();
       setElapsedSeconds(0);
       setIsRecording(true);
@@ -687,10 +744,18 @@ export default function SambungAyatPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               {isRecording && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" />
-                  Merekam... ({formatDuration(elapsedSeconds)})
-                </span>
+                <>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" />
+                    Merekam... ({formatDuration(elapsedSeconds)})
+                  </span>
+                  {isListening && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-sky-600" />
+                      Mendengarkan...
+                    </span>
+                  )}
+                </>
               )}
 
               {isRecording ? (
@@ -712,6 +777,23 @@ export default function SambungAyatPage() {
               )}
             </div>
           </div>
+
+          {isRecording && (
+            <div className="rounded-xl border border-sky-200 bg-white p-3 space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-700">
+                Transkrip Sementara
+              </p>
+              <p
+                dir={speechLang === "ar-SA" ? "rtl" : "ltr"}
+                className="text-sm text-stone-700 min-h-[1.5rem]"
+              >
+                {liveTranscript ||
+                  (speechSupported
+                    ? "Menunggu suara Anda..."
+                    : "Pengenalan suara otomatis tidak didukung di browser ini.")}
+              </p>
+            </div>
+          )}
 
           {recordError && (
             <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800">
