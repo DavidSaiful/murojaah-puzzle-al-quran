@@ -734,6 +734,13 @@ export default function TilawahPage() {
           </div>
         </div>
 
+        <SurahPlayer
+          surahName={selectedSurah}
+          ayatList={ayatList}
+          externalStopSignal={stopPlayerSignal}
+          onPlayStart={() => setActiveAudioAyat(null)}
+        />
+
         {tajwidEnabled && <TajwidLegend onRecordNow={handleRecordNow} />}
 
         <div
@@ -846,13 +853,6 @@ export default function TilawahPage() {
           </div>
         )}
       </section>
-
-      <SurahPlayer
-        surahName={selectedSurah}
-        ayatList={ayatList}
-        externalStopSignal={stopPlayerSignal}
-        onPlayStart={() => setActiveAudioAyat(null)}
-      />
 
       <div className="relative">
         <div

@@ -766,6 +766,17 @@ export default function SambungAyatPage() {
           </button>
         </div>
 
+        <SurahPlayer
+          surahName={selectedSurah}
+          ayatList={ayatList}
+          externalStopSignal={stopPlayerSignal}
+          onPlayStart={() => {
+            if (tilawahAudioRef.current && !tilawahAudioRef.current.paused) {
+              tilawahAudioRef.current.pause();
+            }
+          }}
+        />
+
         <div
           ref={recorderPanelRef}
           className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3"
@@ -897,17 +908,6 @@ export default function SambungAyatPage() {
           </p>
         )}
       </section>
-
-      <SurahPlayer
-        surahName={selectedSurah}
-        ayatList={ayatList}
-        externalStopSignal={stopPlayerSignal}
-        onPlayStart={() => {
-          if (tilawahAudioRef.current && !tilawahAudioRef.current.paused) {
-            tilawahAudioRef.current.pause();
-          }
-        }}
-      />
 
       {currentAyat && (
         <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
