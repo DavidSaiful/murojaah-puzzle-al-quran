@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
+import { getStoredUserProfile } from "@/lib/reward";
 import {
   evaluateRecitation,
   RecitationEvaluation,
@@ -57,6 +58,14 @@ function getSpeechRecognitionCtor(): SpeechRecognitionConstructor | null {
   return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
 }
 
+function formatDuration(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const secs = (totalSeconds % 60).toString().padStart(2, "0");
+  return `${mins}:${secs}`;
+}
+
 interface AyatCardProps {
   ayat: AyatEntry;
   speechSupported: boolean;
@@ -83,14 +92,6 @@ function TilawahAyatCard({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
-  const [recordError, setRecordError] = useState<string | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const objectUrlRef = useRef<string | null>(null);
-
   const [isListening, setIsListening] = useState(false);
   const [spokenTranscript, setSpokenTranscript] = useState("");
   const [manualInput, setManualInput] = useState("");
@@ -106,19 +107,6 @@ function TilawahAyatCard({
 
   useEffect(() => {
     return () => {
-      if (
-        mediaRecorderRef.current &&
-        mediaRecorderRef.current.state !== "inactive"
-      ) {
-        mediaRecorderRef.current.onstop = null;
-        mediaRecorderRef.current.stop();
-      }
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((t) => t.stop());
-      }
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -142,70 +130,6 @@ function TilawahAyatCard({
     } else {
       audio.pause();
       onAudioPause(ayat.nomorAyat);
-    }
-  };
-
-  const handleStartRecord = async () => {
-    setRecordError(null);
-    if (
-      typeof navigator === "undefined" ||
-      !navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === "undefined"
-    ) {
-      setRecordError("Browser Anda tidak mendukung perekaman mikrofon.");
-      return;
-    }
-
-    try {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = null;
-      }
-      setRecordedUrl(null);
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (e: BlobEvent) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => {
-        if (streamRef.current) {
-          streamRef.current.getTracks().forEach((t) => t.stop());
-          streamRef.current = null;
-        }
-        const blob = new Blob(chunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
-        });
-        const url = URL.createObjectURL(blob);
-        objectUrlRef.current = url;
-        setRecordedUrl(url);
-        setIsRecording(false);
-      };
-
-      mediaRecorderRef.current = recorder;
-      recorder.start();
-      setIsRecording(true);
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "NotAllowedError") {
-        setRecordError(
-          "Izin mikrofon ditolak. Aktifkan izin mikrofon di browser Anda."
-        );
-      } else {
-        setRecordError("Gagal memulai perekaman audio.");
-      }
-      setIsRecording(false);
-    }
-  };
-
-  const handleStopRecord = () => {
-    if (
-      mediaRecorderRef.current &&
-      mediaRecorderRef.current.state !== "inactive"
-    ) {
-      mediaRecorderRef.current.stop();
     }
   };
 
@@ -289,10 +213,6 @@ function TilawahAyatCard({
     runEvaluation(manualInput.trim(), "latin");
   };
 
-  const downloadFileName = `tilawah_${ayat.surah
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")}_ayat_${ayat.nomorAyat}.webm`;
-
   return (
     <article
       ref={(el) => registerCardRef(ayat.nomorAyat, el)}
@@ -354,24 +274,6 @@ function TilawahAyatCard({
           </>
         )}
 
-        {isRecording ? (
-          <button
-            type="button"
-            onClick={handleStopRecord}
-            className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-rose-700"
-          >
-            Hentikan
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={handleStartRecord}
-            className="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-emerald-800"
-          >
-            Rekam Bacaan
-          </button>
-        )}
-
         <button
           type="button"
           onClick={handleKoreksiBacaan}
@@ -380,25 +282,6 @@ function TilawahAyatCard({
           {isListening ? "Mendengarkan... (Klik Stop)" : "Koreksi Bacaan"}
         </button>
       </div>
-
-      {recordError && (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800">
-          {recordError}
-        </p>
-      )}
-
-      {recordedUrl && (
-        <div className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <audio controls src={recordedUrl} className="w-full sm:max-w-sm" />
-          <a
-            href={recordedUrl}
-            download={downloadFileName}
-            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-emerald-800"
-          >
-            Unduh Rekaman
-          </a>
-        </div>
-      )}
 
       {speechNotice && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900">
@@ -488,11 +371,72 @@ export default function TilawahPage() {
     Record<number, RecitationEvaluation>
   >({});
 
+  // Single surah-level recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
+  const [recordedTimestamp, setRecordedTimestamp] = useState<number | null>(
+    null
+  );
+  const [recordError, setRecordError] = useState<string | null>(null);
+  const [telegramStatus, setTelegramStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
+  const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recordedBlobRef = useRef<Blob | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
+
   const listContainerRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Record<number, HTMLElement | null>>({});
 
   useEffect(() => {
     setSpeechSupported(getSpeechRecognitionCtor() !== null);
+  }, []);
+
+  const stopTracksAndTimer = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  };
+
+  const clearSurahRecording = () => {
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
+      mediaRecorderRef.current.onstop = null;
+      mediaRecorderRef.current.stop();
+    }
+    stopTracksAndTimer();
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+    recordedBlobRef.current = null;
+    setRecordedUrl(null);
+    setRecordedTimestamp(null);
+    setIsRecording(false);
+    setElapsedSeconds(0);
+    setRecordError(null);
+    setTelegramStatus("idle");
+    setTelegramMessage(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearSurahRecording();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ayatList = useMemo(() => {
@@ -506,8 +450,119 @@ export default function TilawahPage() {
     setActiveAudioAyat(null);
     setEvaluations({});
     cardRefs.current = {};
+    clearSurahRecording();
     if (listContainerRef.current) {
       listContainerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleStartSurahRecord = async () => {
+    setRecordError(null);
+    setTelegramStatus("idle");
+    setTelegramMessage(null);
+
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setRecordError("Browser Anda tidak mendukung perekaman mikrofon.");
+      return;
+    }
+
+    try {
+      clearSurahRecording();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (e: BlobEvent) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        stopTracksAndTimer();
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        const url = URL.createObjectURL(blob);
+        objectUrlRef.current = url;
+        recordedBlobRef.current = blob;
+        setRecordedUrl(url);
+        setRecordedTimestamp(Date.now());
+        setIsRecording(false);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setElapsedSeconds(0);
+      setIsRecording(true);
+
+      timerRef.current = setInterval(() => {
+        setElapsedSeconds((prev) => prev + 1);
+      }, 1000);
+    } catch (err) {
+      stopTracksAndTimer();
+      setIsRecording(false);
+      if (err instanceof DOMException && err.name === "NotAllowedError") {
+        setRecordError(
+          "Izin mikrofon ditolak. Aktifkan izin mikrofon di browser Anda."
+        );
+      } else {
+        setRecordError("Gagal memulai perekaman surah.");
+      }
+    }
+  };
+
+  const handleStopSurahRecord = () => {
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
+  const handleSendToTelegram = async () => {
+    const blob = recordedBlobRef.current;
+    if (!blob) return;
+
+    setTelegramStatus("sending");
+    setTelegramMessage("Mengirim ke Telegram...");
+
+    try {
+      const profile = getStoredUserProfile();
+      const ts = recordedTimestamp ?? Date.now();
+      const formData = new FormData();
+      formData.append("file", blob, "rekaman_surah.webm");
+      formData.append("userId", profile.userId);
+      formData.append("userName", profile.name);
+      formData.append("surah", selectedSurah);
+      formData.append("ayat", `1-${ayatList.length}`);
+      formData.append("timestamp", String(ts));
+      formData.append("sendTelegram", "true");
+
+      const res = await fetch("/api/recording", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        telegramSent?: boolean;
+        error?: string;
+      };
+
+      if (data.telegramSent) {
+        setTelegramStatus("sent");
+        setTelegramMessage("Terkirim ke Telegram");
+      } else {
+        setTelegramStatus("error");
+        setTelegramMessage(
+          data.error || "Pengiriman ke Telegram belum aktif atau gagal."
+        );
+      }
+    } catch {
+      setTelegramStatus("error");
+      setTelegramMessage("Gagal mengirim rekaman ke Telegram.");
     }
   };
 
@@ -548,6 +603,10 @@ export default function TilawahPage() {
         )
       : 0;
 
+  const surahDownloadName = `rekaman_${selectedSurah
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")}_${recordedTimestamp ?? Date.now()}.webm`;
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-6 text-white shadow-md">
@@ -560,8 +619,8 @@ export default function TilawahPage() {
               Surah {selectedSurah} &mdash; {ayatList.length} Ayat
             </h1>
             <p className="mt-1 text-sm text-emerald-50/90">
-              Baca seluruh ayat dari ayat 1 hingga akhir, putar contoh audio,
-              rekam bacaan, dan cek koreksi per ayat.
+              Baca seluruh ayat dari ayat 1 hingga akhir, rekam satu surah
+              penuh di panel kontrol, dan cek koreksi per ayat.
             </p>
           </div>
           <Link
@@ -634,6 +693,103 @@ export default function TilawahPage() {
               &darr; Ke Bawah
             </button>
           </div>
+        </div>
+
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                Rekam Bacaan Surah
+              </p>
+              <p className="text-xs text-stone-600">
+                Satu rekaman untuk seluruh Surah {selectedSurah}.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {isRecording && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" />
+                  Merekam surah... ({formatDuration(elapsedSeconds)})
+                </span>
+              )}
+
+              {isRecording ? (
+                <button
+                  type="button"
+                  onClick={handleStopSurahRecord}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700"
+                >
+                  Hentikan
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStartSurahRecord}
+                  className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+                >
+                  Rekam Bacaan
+                </button>
+              )}
+            </div>
+          </div>
+
+          {recordError && (
+            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-800">
+              {recordError}
+            </p>
+          )}
+
+          {recordedUrl && (
+            <div className="space-y-2.5 rounded-xl border border-stone-200 bg-white p-3.5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <audio
+                  controls
+                  src={recordedUrl}
+                  className="w-full sm:max-w-sm"
+                />
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={clearSurahRecording}
+                    className="rounded-xl border border-rose-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-700 transition hover:bg-rose-50"
+                  >
+                    Hapus
+                  </button>
+                  <a
+                    href={recordedUrl}
+                    download={surahDownloadName}
+                    className="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-emerald-800"
+                  >
+                    Unduh Rekaman
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleSendToTelegram}
+                    disabled={telegramStatus === "sending"}
+                    className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {telegramStatus === "sending"
+                      ? "Mengirim..."
+                      : "Kirim ke Telegram"}
+                  </button>
+                </div>
+              </div>
+              {telegramMessage && (
+                <p
+                  className={`text-xs font-semibold ${
+                    telegramStatus === "sent"
+                      ? "text-emerald-700"
+                      : telegramStatus === "error"
+                        ? "text-amber-700"
+                        : "text-sky-700"
+                  }`}
+                >
+                  {telegramMessage}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {evaluatedCount > 0 && (
