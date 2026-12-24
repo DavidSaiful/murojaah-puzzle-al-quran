@@ -55,6 +55,12 @@ export default function RootLayout({
                 Dashboard
               </Link>
               <Link
+                href="/sambung-ayat"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+              >
+                Sambung Ayat
+              </Link>
+              <Link
                 href="/tilawah"
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-800"
               >
