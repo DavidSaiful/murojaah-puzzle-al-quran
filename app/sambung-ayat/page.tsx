@@ -28,6 +28,7 @@ interface SpeechRecognitionAlternativeLike {
 
 interface SpeechRecognitionResultLike {
   0: SpeechRecognitionAlternativeLike;
+  isFinal?: boolean;
 }
 
 interface SpeechRecognitionEventLike {
@@ -40,6 +41,7 @@ interface SpeechRecognitionErrorEventLike {
 
 interface SpeechRecognitionInstance {
   lang: string;
+  continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
@@ -68,9 +70,8 @@ function formatDuration(totalSeconds: number): string {
   return `${mins}:${secs}`;
 }
 
-interface AyatCorrectionRecord {
+interface AyatCorrectionItem {
   nomorAyat: number;
-  spokenText: string;
   evaluation: RecitationEvaluation;
   isBenar: boolean;
 }
@@ -101,17 +102,9 @@ export default function SambungAyatPage() {
       .sort((a, b) => a.nomorAyat - b.nomorAyat);
   }, [entries, selectedSurah]);
 
-  const [phase, setPhase] = useState<"intro" | "active" | "summary">("intro");
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [records, setRecords] = useState<Record<number, AyatCorrectionRecord>>(
-    {}
-  );
-  const [poinSesi, setPoinSesi] = useState(0);
-  const [syncNotice, setSyncNotice] = useState<string | null>(null);
-
-  // Audio tilawah playback
-  const tilawahAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const tilawahAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Single surah recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -121,10 +114,22 @@ export default function SambungAyatPage() {
     null
   );
   const [recordError, setRecordError] = useState<string | null>(null);
+
+  // Telegram state
   const [telegramStatus, setTelegramStatus] = useState<
     "idle" | "sending" | "sent" | "error"
   >("idle");
   const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
+
+  // Auto-correction & manual fallback state
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [speechLang, setSpeechLang] = useState<"ar-SA" | "id-ID">("ar-SA");
+  const [isCorrecting, setIsCorrecting] = useState(false);
+  const [detectedText, setDetectedText] = useState("");
+  const [manualText, setManualText] = useState("");
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
+  const [results, setResults] = useState<AyatCorrectionItem[]>([]);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -133,14 +138,8 @@ export default function SambungAyatPage() {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const objectUrlRef = useRef<string | null>(null);
   const sessionStartRef = useRef<number>(Date.now());
-
-  // Speech recognition & manual correction
-  const [speechSupported, setSpeechSupported] = useState(false);
-  const [speechLang, setSpeechLang] = useState<"ar-SA" | "id-ID">("ar-SA");
-  const [isListening, setIsListening] = useState(false);
-  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
-  const [manualInput, setManualInput] = useState("");
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const liveTranscriptRef = useRef<string>("");
 
   useEffect(() => {
     setSpeechSupported(getSpeechRecognitionCtor() !== null);
@@ -157,7 +156,7 @@ export default function SambungAyatPage() {
     }
   };
 
-  const stopListening = () => {
+  const stopRecognition = () => {
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -166,7 +165,6 @@ export default function SambungAyatPage() {
       }
       recognitionRef.current = null;
     }
-    setIsListening(false);
   };
 
   const clearRecording = () => {
@@ -178,11 +176,13 @@ export default function SambungAyatPage() {
       mediaRecorderRef.current.stop();
     }
     stopTracksAndTimer();
+    stopRecognition();
     if (objectUrlRef.current) {
       URL.revokeObjectURL(objectUrlRef.current);
       objectUrlRef.current = null;
     }
     recordedBlobRef.current = null;
+    liveTranscriptRef.current = "";
     setRecordedUrl(null);
     setRecordedTimestamp(null);
     setIsRecording(false);
@@ -195,28 +195,25 @@ export default function SambungAyatPage() {
   useEffect(() => {
     return () => {
       clearRecording();
-      stopListening();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const resetSurahState = (surahName: string) => {
+  const resetSurah = (surahName: string) => {
     setSelectedSurah(surahName);
-    setPhase("intro");
     setCurrentIndex(0);
-    setRecords({});
-    setPoinSesi(0);
-    setSyncNotice(null);
-    setManualInput("");
+    setResults([]);
+    setIsCorrecting(false);
+    setDetectedText("");
+    setManualText("");
     setSpeechNotice(null);
-    sessionStartRef.current = Date.now();
+    setSyncNotice(null);
     if (tilawahAudioRef.current) {
       tilawahAudioRef.current.pause();
       tilawahAudioRef.current.currentTime = 0;
     }
     setIsPlayingAudio(false);
     clearRecording();
-    stopListening();
   };
 
   const currentAyat = ayatList[currentIndex];
@@ -227,10 +224,7 @@ export default function SambungAyatPage() {
       tilawahAudioRef.current.currentTime = 0;
     }
     setIsPlayingAudio(false);
-    setManualInput("");
-    setSpeechNotice(null);
-    stopListening();
-  }, [currentIndex, phase]);
+  }, [currentIndex]);
 
   const handleToggleAudio = async () => {
     const audio = tilawahAudioRef.current;
@@ -246,210 +240,17 @@ export default function SambungAyatPage() {
     }
   };
 
-  const startSurahRecording = async (): Promise<boolean> => {
-    setRecordError(null);
-    setTelegramStatus("idle");
-    setTelegramMessage(null);
-
-    if (
-      typeof navigator === "undefined" ||
-      !navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === "undefined"
-    ) {
-      setRecordError("Browser Anda tidak mendukung perekaman mikrofon.");
-      return false;
-    }
-
-    try {
-      clearRecording();
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-      recorder.ondataavailable = (e: BlobEvent) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      recorder.onstop = () => {
-        stopTracksAndTimer();
-        const blob = new Blob(chunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
-        });
-        const url = URL.createObjectURL(blob);
-        objectUrlRef.current = url;
-        recordedBlobRef.current = blob;
-        setRecordedUrl(url);
-        setRecordedTimestamp(Date.now());
-        setIsRecording(false);
-      };
-
-      mediaRecorderRef.current = recorder;
-      recorder.start();
-      setElapsedSeconds(0);
-      setIsRecording(true);
-
-      timerRef.current = setInterval(() => {
-        setElapsedSeconds((prev) => prev + 1);
-      }, 1000);
-      return true;
-    } catch (err) {
-      stopTracksAndTimer();
-      setIsRecording(false);
-      if (err instanceof DOMException && err.name === "NotAllowedError") {
-        setRecordError(
-          "Izin mikrofon ditolak. Aktifkan izin mikrofon di browser Anda."
-        );
-      } else {
-        setRecordError("Gagal memulai perekaman surah.");
-      }
-      return false;
-    }
-  };
-
-  const stopSurahRecording = () => {
-    if (
-      mediaRecorderRef.current &&
-      mediaRecorderRef.current.state !== "inactive"
-    ) {
-      mediaRecorderRef.current.stop();
-    }
-  };
-
-  const handleContinueAndRecord = async () => {
-    if (tilawahAudioRef.current && !tilawahAudioRef.current.paused) {
-      tilawahAudioRef.current.pause();
-    }
-    await startSurahRecording();
-    sessionStartRef.current = Date.now();
-    const nextIdx = ayatList.length > 1 ? 1 : 0;
-    setCurrentIndex(nextIdx);
-    setPhase("active");
-  };
-
-  const applyAyatEvaluation = (
-    ayat: AyatEntry,
-    spokenText: string,
-    mode: "arab" | "latin"
+  const saveScoreAndSession = async (
+    items: AyatCorrectionItem[],
+    waktuDetik: number
   ) => {
-    const evaluation = evaluateRecitation(
-      spokenText,
-      ayat.teksArab,
-      ayat.teksLatin,
-      mode
-    );
-    const isBenar = evaluation.scorePercent >= 50;
-
-    saveTilawahHistory({
-      surah: ayat.surah,
-      nomorAyat: ayat.nomorAyat,
-      mode,
-      scorePercent: evaluation.scorePercent,
-      feedback: evaluation.feedback,
-      timestamp: new Date().toISOString(),
-    });
-
-    setRecords((prev) => {
-      const updated = {
-        ...prev,
-        [ayat.nomorAyat]: {
-          nomorAyat: ayat.nomorAyat,
-          spokenText,
-          evaluation,
-          isBenar,
-        },
-      };
-      const allRecs = Object.values(updated);
-      const benarTotal = allRecs.filter((r) => r.isBenar).length;
-      const salahTotal = allRecs.filter((r) => !r.isBenar).length;
-      setPoinSesi(hitungPoinSambung({ benar: benarTotal, salah: salahTotal }));
-      return updated;
-    });
-  };
-
-  const handleSelesaiAyatSpeech = () => {
-    if (!currentAyat) return;
-    setSpeechNotice(null);
-
-    const SpeechCtor = getSpeechRecognitionCtor();
-    if (!SpeechCtor) {
-      setSpeechNotice(
-        "Web Speech API tidak tersedia di browser ini. Gunakan Koreksi Manual di bawah untuk menilai ayat ini."
-      );
-      return;
-    }
-
-    if (isListening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      return;
-    }
-
-    try {
-      const recognition = new SpeechCtor();
-      recognition.lang = speechLang;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onresult = (event: SpeechRecognitionEventLike) => {
-        const transcript = event.results?.[0]?.[0]?.transcript ?? "";
-        applyAyatEvaluation(
-          currentAyat,
-          transcript,
-          speechLang === "ar-SA" ? "arab" : "latin"
-        );
-      };
-
-      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
-        setIsListening(false);
-        if (event.error === "not-allowed") {
-          setSpeechNotice(
-            "Izin mikrofon ditolak untuk pengenalan suara. Gunakan Koreksi Manual di bawah."
-          );
-        } else {
-          setSpeechNotice(
-            "Pengenalan suara tidak menangkap bacaan. Coba tekan Selesai Ayat lagi atau gunakan Koreksi Manual."
-          );
-        }
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-
-      recognitionRef.current = recognition;
-      setIsListening(true);
-      recognition.start();
-    } catch {
-      setIsListening(false);
-      setSpeechNotice(
-        "Gagal mengaktifkan Web Speech API. Gunakan Koreksi Manual di bawah."
-      );
-    }
-  };
-
-  const handleManualSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!currentAyat || !manualInput.trim()) return;
-    applyAyatEvaluation(currentAyat, manualInput.trim(), "latin");
-  };
-
-  const finalizeSession = async () => {
-    stopListening();
-    if (isRecording) {
-      stopSurahRecording();
-    }
-
-    const recordList = Object.values(records);
-    const benarCount = recordList.filter((r) => r.isBenar).length;
-    const salahCount = recordList.filter((r) => !r.isBenar).length;
+    const benarCount = items.filter((r) => r.isBenar).length;
+    const salahCount = items.filter((r) => !r.isBenar).length;
     const sessionScore = hitungPoinSambung({
       benar: benarCount,
       salah: salahCount,
     });
     const bintang = hitungBintangSambung(salahCount);
-    const waktuDetik = Math.max(
-      1,
-      Math.round((Date.now() - sessionStartRef.current) / 1000)
-    );
 
     const profile = getStoredUserProfile();
     const fallback = getStoredRewardFallback();
@@ -524,7 +325,7 @@ export default function SambungAyatPage() {
             userId: profile.userId,
             mode: "sambung-ayat",
             surah: selectedSurah,
-            ayat: ayatList.length,
+            ayat: items.length,
             score: sessionScore,
             waktu: waktuDetik,
             bintang,
@@ -538,19 +339,202 @@ export default function SambungAyatPage() {
         setSyncNotice(
           "Disimpan ke penyimpanan lokal (Google Drive belum aktif)."
         );
+      } else {
+        setSyncNotice(null);
       }
     } catch {
       setSyncNotice("Disimpan ke penyimpanan lokal (gagal terhubung ke Drive).");
     }
-
-    setPhase("summary");
   };
 
-  const handleNextAyat = () => {
-    if (currentIndex + 1 < ayatList.length) {
-      setCurrentIndex((prev) => prev + 1);
-    } else {
-      void finalizeSession();
+  const evaluateAllAyat = async (
+    spokenText: string,
+    mode: "arab" | "latin"
+  ) => {
+    const evaluated: AyatCorrectionItem[] = ayatList.map((ayat) => {
+      const evaluation = evaluateRecitation(
+        spokenText,
+        ayat.teksArab,
+        ayat.teksLatin,
+        mode
+      );
+      const isBenar = evaluation.scorePercent >= 50;
+
+      saveTilawahHistory({
+        surah: ayat.surah,
+        nomorAyat: ayat.nomorAyat,
+        mode,
+        scorePercent: evaluation.scorePercent,
+        feedback: evaluation.feedback,
+        timestamp: new Date().toISOString(),
+      });
+
+      return {
+        nomorAyat: ayat.nomorAyat,
+        evaluation,
+        isBenar,
+      };
+    });
+
+    setResults(evaluated);
+    setDetectedText(spokenText);
+
+    const waktuDetik = Math.max(
+      1,
+      Math.round((Date.now() - sessionStartRef.current) / 1000)
+    );
+    await saveScoreAndSession(evaluated, waktuDetik);
+  };
+
+  const startLiveSpeechCapture = () => {
+    liveTranscriptRef.current = "";
+    const SpeechCtor = getSpeechRecognitionCtor();
+    if (!SpeechCtor) return;
+
+    try {
+      const recognition = new SpeechCtor();
+      recognition.lang = speechLang;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
+        const parts: string[] = [];
+        for (let i = 0; i < event.results.length; i++) {
+          const text = event.results[i]?.[0]?.transcript;
+          if (text) parts.push(text);
+        }
+        liveTranscriptRef.current = parts.join(" ").trim();
+      };
+
+      recognition.onerror = () => {
+        // Fallback handled after recording stops if transcript is empty
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      // Ignore if simultaneous mic capture is blocked on this device
+    }
+  };
+
+  const startSurahRecording = async (advanceFromIntro = false) => {
+    setRecordError(null);
+    setSpeechNotice(null);
+    setTelegramStatus("idle");
+    setTelegramMessage(null);
+
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setRecordError("Browser Anda tidak mendukung perekaman mikrofon.");
+      return;
+    }
+
+    try {
+      clearRecording();
+      setResults([]);
+      setDetectedText("");
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (e: BlobEvent) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        stopTracksAndTimer();
+        stopRecognition();
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        const url = URL.createObjectURL(blob);
+        objectUrlRef.current = url;
+        recordedBlobRef.current = blob;
+        setRecordedUrl(url);
+        setRecordedTimestamp(Date.now());
+        setIsRecording(false);
+
+        setIsCorrecting(true);
+        setTimeout(() => {
+          const captured = liveTranscriptRef.current.trim();
+          const hasSpeechApi = getSpeechRecognitionCtor() !== null;
+
+          if (!hasSpeechApi) {
+            setSpeechNotice(
+              "Koreksi otomatis tidak tersedia di browser ini. Gunakan mode koreksi manual di bawah."
+            );
+            setIsCorrecting(false);
+            return;
+          }
+
+          if (!captured) {
+            setSpeechNotice(
+              "Suara tidak terdeteksi oleh pengenalan suara otomatis. Gunakan mode koreksi manual di bawah."
+            );
+            setIsCorrecting(false);
+            return;
+          }
+
+          void evaluateAllAyat(
+            captured,
+            speechLang === "ar-SA" ? "arab" : "latin"
+          ).finally(() => {
+            setIsCorrecting(false);
+          });
+        }, 400);
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      sessionStartRef.current = Date.now();
+      setElapsedSeconds(0);
+      setIsRecording(true);
+      startLiveSpeechCapture();
+
+      timerRef.current = setInterval(() => {
+        setElapsedSeconds((prev) => prev + 1);
+      }, 1000);
+
+      if (advanceFromIntro && ayatList.length > 1 && currentIndex === 0) {
+        setCurrentIndex(1);
+      }
+    } catch (err) {
+      stopTracksAndTimer();
+      stopRecognition();
+      setIsRecording(false);
+      if (err instanceof DOMException && err.name === "NotAllowedError") {
+        setRecordError(
+          "Izin mikrofon ditolak. Aktifkan izin mikrofon di browser Anda."
+        );
+      } else {
+        setRecordError("Gagal memulai perekaman surah.");
+      }
+    }
+  };
+
+  const handleStopRecording = () => {
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
+  const handleManualSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!manualText.trim()) return;
+    setIsCorrecting(true);
+    setSpeechNotice(null);
+    try {
+      await evaluateAllAyat(manualText.trim(), "latin");
+    } finally {
+      setIsCorrecting(false);
     }
   };
 
@@ -571,7 +555,7 @@ export default function SambungAyatPage() {
       formData.append("surah", selectedSurah);
       formData.append("ayat", `1-${ayatList.length}`);
       formData.append("timestamp", String(ts));
-      formData.append("score", String(poinSesi));
+      formData.append("score", String(totalPoin));
       formData.append("sendTelegram", "true");
 
       const res = await fetch("/api/recording", {
@@ -598,55 +582,54 @@ export default function SambungAyatPage() {
     }
   };
 
-  const recordValues = Object.values(records);
-  const benarTotal = recordValues.filter((r) => r.isBenar).length;
-  const salahTotal = recordValues.filter((r) => !r.isBenar).length;
-  const avgPercent =
-    recordValues.length > 0
+  const benarCount = results.filter((r) => r.isBenar).length;
+  const salahCount = results.filter((r) => !r.isBenar).length;
+  const avgScore =
+    results.length > 0
       ? Math.round(
-          recordValues.reduce((s, r) => s + r.evaluation.scorePercent, 0) /
-            recordValues.length
+          results.reduce((sum, r) => sum + r.evaluation.scorePercent, 0) /
+            results.length
         )
       : 0;
-  const finalScore = hitungPoinSambung({
-    benar: benarTotal,
-    salah: salahTotal,
-  });
-  const finalStars = hitungBintangSambung(salahTotal);
+  const totalPoin =
+    results.length > 0
+      ? hitungPoinSambung({ benar: benarCount, salah: salahCount })
+      : 0;
+  const totalStars =
+    results.length > 0 ? hitungBintangSambung(salahCount) : 1;
 
-  const currentRecord = currentAyat ? records[currentAyat.nomorAyat] : undefined;
   const downloadFileName = `rekaman_sambung_${selectedSurah
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")}_${recordedTimestamp ?? Date.now()}.webm`;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-6 text-white shadow-md">
+    <div className="mx-auto max-w-3xl space-y-5">
+      <section className="rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-5 sm:p-6 text-white shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-50">
               Mode Sambung Ayat
             </span>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight">
+            <h1 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight">
               {formatSurahLabel(selectedSurah)} &mdash; {ayatList.length} Ayat
             </h1>
-            <p className="mt-1 text-sm text-emerald-50/90">
-              Dengarkan ayat pertama, tekan &ldquo;Lanjut &amp; Rekam&rdquo;,
-              lalu sambung bacaan ayat demi ayat dalam satu rekaman surah.
+            <p className="mt-1 text-xs sm:text-sm text-emerald-50/90">
+              Rekam satu surah penuh sambil menyambung ayat demi ayat. Setelah
+              berhenti, koreksi otomatis langsung menilai seluruh ayat.
             </p>
           </div>
           <Link
             href="/"
-            className="rounded-xl bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/25"
+            className="rounded-xl bg-white/15 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-white/25"
           >
             &larr; Dashboard
           </Link>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex-1 min-w-[220px]">
+      <section className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="flex-1">
             <label
               htmlFor="sambung-surah-select"
               className="block text-xs font-semibold uppercase tracking-wider text-stone-500"
@@ -656,7 +639,7 @@ export default function SambungAyatPage() {
             <select
               id="sambung-surah-select"
               value={selectedSurah}
-              onChange={(e) => resetSurahState(e.target.value)}
+              onChange={(e) => resetSurah(e.target.value)}
               className="mt-1 w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-semibold text-stone-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
             >
               {surahOptions.map((item) => (
@@ -681,36 +664,28 @@ export default function SambungAyatPage() {
                 onChange={(e) =>
                   setSpeechLang(e.target.value as "ar-SA" | "id-ID")
                 }
-                className="mt-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm font-semibold text-stone-800"
+                disabled={isRecording}
+                className="mt-1 w-full sm:w-auto rounded-xl border border-stone-300 bg-stone-50 px-3 py-2.5 text-sm font-semibold text-stone-800"
               >
                 <option value="ar-SA">Bahasa Arab (ar-SA)</option>
                 <option value="id-ID">Latin / Indonesia (id-ID)</option>
               </select>
             </div>
           )}
-
-          <div className="rounded-xl bg-emerald-50 px-4 py-2 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-              Poin
-            </p>
-            <p className="text-lg font-extrabold text-emerald-900">
-              {phase === "summary" ? finalScore : poinSesi}
-            </p>
-          </div>
         </div>
 
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                Rekaman Surah Penuh
+                Rekam Bacaan Surah
               </p>
               <p className="text-xs text-stone-600">
-                Satu rekaman berlaku untuk seluruh ayat Surah {selectedSurah}.
+                Satu rekaman penuh untuk Surah {selectedSurah}.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {isRecording && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-800">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" />
@@ -721,15 +696,15 @@ export default function SambungAyatPage() {
               {isRecording ? (
                 <button
                   type="button"
-                  onClick={stopSurahRecording}
+                  onClick={handleStopRecording}
                   className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700"
                 >
-                  Hentikan
+                  Berhenti
                 </button>
               ) : (
                 <button
                   type="button"
-                  onClick={() => void startSurahRecording()}
+                  onClick={() => void startSurahRecording(false)}
                   className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
                 >
                   Rekam Bacaan
@@ -788,68 +763,24 @@ export default function SambungAyatPage() {
             </div>
           )}
         </div>
+
+        {isCorrecting && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-900">
+            <span className="h-2.5 w-2.5 animate-ping rounded-full bg-sky-600" />
+            Mengoreksi bacaan...
+          </div>
+        )}
+
+        {speechNotice && (
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
+            {speechNotice}
+          </p>
+        )}
       </section>
 
-      {phase === "intro" && currentAyat && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
-            <span className="inline-flex h-8 items-center rounded-full bg-emerald-700 px-3 text-xs font-bold text-white">
-              Ayat Pembuka &bull; Ayat {currentAyat.nomorAyat}
-            </span>
-
-            {currentAyat.audioUrl && (
-              <div>
-                <audio
-                  ref={tilawahAudioRef}
-                  src={currentAyat.audioUrl}
-                  preload="none"
-                  onPlay={() => setIsPlayingAudio(true)}
-                  onPause={() => setIsPlayingAudio(false)}
-                  onEnded={() => setIsPlayingAudio(false)}
-                />
-                <button
-                  type="button"
-                  onClick={handleToggleAudio}
-                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
-                >
-                  {isPlayingAudio
-                    ? "❚❚ Jeda Audio Tilawah"
-                    : "▶ Putar Audio Tilawah"}
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-5 space-y-2">
-            <p
-              dir="rtl"
-              className="font-arabic text-3xl leading-loose text-emerald-950 text-right"
-            >
-              {currentAyat.teksArab}
-            </p>
-            <p className="text-sm font-medium italic text-emerald-800">
-              {currentAyat.teksLatin}
-            </p>
-            <p className="text-sm text-stone-700">
-              &ldquo;{currentAyat.arti}&rdquo;
-            </p>
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => void handleContinueAndRecord()}
-              className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
-            >
-              Lanjut &amp; Rekam &rarr;
-            </button>
-          </div>
-        </section>
-      )}
-
-      {phase === "active" && currentAyat && (
-        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+      {currentAyat && (
+        <section className="rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
             <span className="inline-flex h-8 items-center rounded-full bg-emerald-700 px-3 text-xs font-bold text-white">
               Ayat {currentAyat.nomorAyat} dari {ayatList.length}
             </span>
@@ -867,7 +798,7 @@ export default function SambungAyatPage() {
                 <button
                   type="button"
                   onClick={handleToggleAudio}
-                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
                 >
                   {isPlayingAudio
                     ? "❚❚ Jeda Audio Tilawah"
@@ -877,165 +808,109 @@ export default function SambungAyatPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-5 space-y-2 max-h-[40vh] overflow-y-auto">
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5 space-y-2">
             <p
               dir="rtl"
-              className="font-arabic text-3xl leading-loose text-emerald-950 text-right"
+              className="font-arabic text-2xl sm:text-3xl leading-loose text-emerald-950 text-right"
             >
               {currentAyat.teksArab}
             </p>
             <p className="text-sm font-medium italic text-emerald-800">
               {currentAyat.teksLatin}
             </p>
-            <p className="text-sm text-stone-700">
+            <p className="text-xs sm:text-sm text-stone-700">
               &ldquo;{currentAyat.arti}&rdquo;
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={handleSelesaiAyatSpeech}
-              className="rounded-xl border border-sky-600 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-800 transition hover:bg-sky-100"
+              onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+              disabled={currentIndex === 0}
+              className="rounded-xl border border-stone-300 px-3.5 py-2 text-xs sm:text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-40"
             >
-              {isListening
-                ? "Mendengarkan... (Klik untuk Selesai)"
-                : "Selesai Ayat (Koreksi Suara)"}
+              &larr; Sebelumnya
             </button>
 
-            <button
-              type="button"
-              onClick={handleNextAyat}
-              className="ml-auto rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
-            >
-              {currentIndex + 1 < ayatList.length
-                ? "Ayat Berikutnya →"
-                : "Selesaikan Surah →"}
-            </button>
-          </div>
-
-          {speechNotice && (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
-              {speechNotice}
-            </p>
-          )}
-
-          {currentRecord && (
-            <div
-              className={`rounded-xl border p-4 space-y-2 ${
-                currentRecord.isBenar
-                  ? "border-emerald-200 bg-emerald-50/70"
-                  : "border-rose-200 bg-rose-50/70"
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-bold text-stone-900">
-                  {currentRecord.isBenar
-                    ? "Penyambungan Benar (+10 poin)"
-                    : "Perlu Diulang (-5 poin)"}{" "}
-                  &bull; {currentRecord.evaluation.feedback}
-                </span>
-                <span className="rounded-full bg-emerald-700 px-3 py-0.5 text-xs font-bold text-white">
-                  {currentRecord.evaluation.scorePercent}%
-                </span>
-              </div>
-              {currentRecord.spokenText && (
-                <p className="text-xs text-stone-600">
-                  Teks terdeteksi:{" "}
-                  <span className="font-medium text-stone-800">
-                    {currentRecord.spokenText}
-                  </span>
-                </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {!isRecording && currentIndex === 0 && (
+                <button
+                  type="button"
+                  onClick={() => void startSurahRecording(true)}
+                  className="rounded-xl bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition hover:bg-emerald-800"
+                >
+                  Lanjut &amp; Rekam &rarr;
+                </button>
               )}
-              {currentRecord.evaluation.missedWords.length > 0 && (
-                <p className="text-xs text-rose-700">
-                  Kata yang perlu diulang:{" "}
-                  <span className="font-semibold">
-                    {currentRecord.evaluation.missedWords.join(", ")}
-                  </span>
-                </p>
-              )}
-              <p className="text-[11px] text-stone-500">
-                {currentRecord.evaluation.disclaimer}
-              </p>
-            </div>
-          )}
 
-          <form
-            onSubmit={handleManualSubmit}
-            className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 space-y-2"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-              Koreksi Manual{" "}
-              {!speechSupported
-                ? "(Web Speech API tidak tersedia)"
-                : "(Alternatif)"}
-            </p>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input
-                type="text"
-                value={manualInput}
-                onChange={(e) => setManualInput(e.target.value)}
-                placeholder="Ketik atau tempel bacaan Latin ayat ini..."
-                className="flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-900 focus:border-emerald-600 focus:outline-none"
-              />
               <button
-                type="submit"
-                className="rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
+                type="button"
+                onClick={() =>
+                  setCurrentIndex((prev) =>
+                    prev + 1 < ayatList.length ? prev + 1 : 0
+                  )
+                }
+                className="rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-xs sm:text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
               >
-                Periksa Ayat
+                {currentIndex + 1 < ayatList.length
+                  ? "Ayat Berikutnya →"
+                  : "Kembali ke Ayat 1"}
               </button>
             </div>
-          </form>
+          </div>
         </section>
       )}
 
-      {phase === "summary" && (
-        <section className="rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm space-y-6">
-          <div>
-            <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-700">
-              ✓
+      {results.length > 0 && (
+        <section className="rounded-2xl border border-emerald-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+            <div>
+              <h2 className="text-lg font-bold text-stone-900">
+                Hasil Koreksi Surah {selectedSurah}
+              </h2>
+              {detectedText && (
+                <p className="mt-0.5 text-xs text-stone-500 line-clamp-2">
+                  Transkripsi: {detectedText}
+                </p>
+              )}
+            </div>
+            <span className="rounded-full bg-emerald-700 px-3.5 py-1 text-xs font-bold text-white">
+              Rata-rata: {avgScore}%
             </span>
-            <h2 className="mt-3 text-2xl font-bold text-stone-900">
-              Sambung Ayat Selesai!
-            </h2>
-            <p className="mt-1 text-sm text-stone-600">
-              {formatSurahLabel(selectedSurah)} &bull; {recordValues.length} /{" "}
-              {ayatList.length} ayat terkoreksi
-            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl bg-emerald-50 p-4">
-              <p className="text-xs font-semibold uppercase text-emerald-700">
+            <div className="rounded-xl bg-emerald-50 p-3.5 text-center">
+              <p className="text-[11px] font-semibold uppercase text-emerald-700">
                 Ayat Benar
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-emerald-900">
-                {benarTotal}
+              <p className="mt-1 text-xl font-extrabold text-emerald-900">
+                {benarCount} / {results.length}
               </p>
             </div>
-            <div className="rounded-xl bg-sky-50 p-4">
-              <p className="text-xs font-semibold uppercase text-sky-700">
-                Rata-rata Cocok
+            <div className="rounded-xl bg-sky-50 p-3.5 text-center">
+              <p className="text-[11px] font-semibold uppercase text-sky-700">
+                Rata-rata Skor
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-sky-900">
-                {avgPercent}%
+              <p className="mt-1 text-xl font-extrabold text-sky-900">
+                {avgScore}%
               </p>
             </div>
-            <div className="rounded-xl bg-teal-50 p-4">
-              <p className="text-xs font-semibold uppercase text-teal-700">
+            <div className="rounded-xl bg-teal-50 p-3.5 text-center">
+              <p className="text-[11px] font-semibold uppercase text-teal-700">
                 Total Poin
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-teal-900">
-                {finalScore}
+              <p className="mt-1 text-xl font-extrabold text-teal-900">
+                {totalPoin}
               </p>
             </div>
-            <div className="rounded-xl bg-amber-50 p-4">
-              <p className="text-xs font-semibold uppercase text-amber-700">
+            <div className="rounded-xl bg-amber-50 p-3.5 text-center">
+              <p className="text-[11px] font-semibold uppercase text-amber-700">
                 Bintang
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-amber-600">
-                {"★".repeat(finalStars)}
+              <p className="mt-1 text-xl font-extrabold text-amber-600">
+                {"★".repeat(totalStars)}
               </p>
             </div>
           </div>
@@ -1044,23 +919,74 @@ export default function SambungAyatPage() {
             <p className="text-xs text-stone-500">{syncNotice}</p>
           )}
 
-          <div className="flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => resetSurahState(selectedSurah)}
-              className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
-            >
-              Main Lagi
-            </button>
-            <Link
-              href="/"
-              className="rounded-xl border border-stone-300 px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
-            >
-              Kembali ke Dashboard
-            </Link>
+          <div className="space-y-3">
+            {results.map((item) => (
+              <div
+                key={item.nomorAyat}
+                className={`rounded-xl border p-4 space-y-1.5 ${
+                  item.isBenar
+                    ? "border-emerald-200 bg-emerald-50/50"
+                    : "border-rose-200 bg-rose-50/50"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-stone-900">
+                    Ayat {item.nomorAyat} &bull; {item.evaluation.feedback}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      item.isBenar
+                        ? "bg-emerald-700 text-white"
+                        : "bg-rose-600 text-white"
+                    }`}
+                  >
+                    {item.evaluation.scorePercent}%
+                  </span>
+                </div>
+                {item.evaluation.missedWords.length > 0 && (
+                  <p className="text-xs text-rose-700">
+                    Kata yang perlu diulang:{" "}
+                    <span className="font-semibold">
+                      {item.evaluation.missedWords.join(", ")}
+                    </span>
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
         </section>
       )}
+
+      <form
+        onSubmit={handleManualSubmit}
+        className="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 shadow-sm space-y-3"
+      >
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+            Koreksi Manual Seluruh Surah
+          </p>
+          <p className="mt-0.5 text-xs text-stone-500">
+            Tempel atau ketik bacaan Latin seluruh surah jika koreksi otomatis
+            tidak tersedia di browser Anda.
+          </p>
+        </div>
+        <textarea
+          rows={3}
+          value={manualText}
+          onChange={(e) => setManualText(e.target.value)}
+          placeholder="Ketik atau tempel bacaan Latin seluruh surah di sini..."
+          className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+        />
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={isCorrecting || !manualText.trim()}
+            className="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+          >
+            Koreksi Manual Sekarang
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
