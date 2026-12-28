@@ -144,7 +144,9 @@ export default function ManasikHajiPage() {
     }
     if (rangeAudioRef.current) {
       rangeAudioRef.current.pause();
-      rangeAudioRef.current.currentTime = 0;
+      if (rangeAudioRef.current.readyState > 0) {
+        rangeAudioRef.current.currentTime = 0;
+      }
     }
     releaseAudioFocus(stopRangePlayer);
   }, []);
@@ -193,12 +195,16 @@ export default function ManasikHajiPage() {
     };
 
     if (doa.audioUrl && doa.audioUrl.trim().length > 0 && rangeAudioRef.current) {
+      const handleRangeAudioError = () => {
+        setRangeAudioNotice(`Gagal memutar audio untuk ${doa.nama}.`);
+        stopRangePlayer();
+      };
       setRangeAudioNotice("Memutar...");
       rangeAudioRef.current.src = doa.audioUrl;
       rangeAudioRef.current.playbackRate = rangeSpeedRef.current;
       rangeAudioRef.current.onended = advanceNext;
-      rangeAudioRef.current.onerror = speakItem;
-      rangeAudioRef.current.play().catch(speakItem);
+      rangeAudioRef.current.onerror = handleRangeAudioError;
+      rangeAudioRef.current.play().catch(handleRangeAudioError);
       return;
     }
 

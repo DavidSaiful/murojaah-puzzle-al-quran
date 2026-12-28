@@ -142,6 +142,12 @@ export default function DoaHajiCard({
     });
   };
 
+  const handleHtmlAudioError = () => {
+    setIsPlaying(false);
+    setAudioNotice("Gagal memutar file audio. Silakan coba lagi.");
+    releaseAudioFocus(stopAudio);
+  };
+
   const handleToggleAudio = () => {
     if (isPlaying) {
       stopAudio();
@@ -157,10 +163,7 @@ export default function DoaHajiCard({
       audio.playbackRate = playbackSpeed;
       setIsPlaying(true);
       setAudioNotice("Memutar...");
-      audio.play().catch(() => {
-        setIsPlaying(false);
-        playWithSpeechSynthesis(playbackSpeed);
-      });
+      audio.play().catch(handleHtmlAudioError);
       return;
     }
 
@@ -282,12 +285,10 @@ export default function DoaHajiCard({
           onPause={() => setIsPlaying(false)}
           onEnded={() => {
             setIsPlaying(false);
+            setAudioNotice(null);
             releaseAudioFocus(stopAudio);
           }}
-          onError={() => {
-            setIsPlaying(false);
-            playWithSpeechSynthesis(playbackSpeed);
-          }}
+          onError={handleHtmlAudioError}
         />
       )}
 

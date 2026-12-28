@@ -1,122 +1,222 @@
 [
   {
-    "id": "niat-ihram",
-    "nama": "Niat Ihram Haji",
+    "id": "doa-keluar-rumah",
+    "nama": "Doa Keluar Rumah",
     "urutan": 1,
-    "teksArab": "لَبَّيْكَ اللَّهُمَّ حَجًّا",
-    "teksLatin": "Labbaikallāhumma ḥajjan",
-    "arti": "Aku penuhi panggilan-Mu ya Allah untuk berhaji.",
-    "audioUrl": "/audio/manasik/niat-haji.mp3",
-    "tips": "Diucapkan dari miqat setelah mengenakan pakaian ihram dan berniat masuk ke dalam manasik haji."
+    "teksArab": "بِسْمِ اللهِ، تَوَكَّلْتُ عَلَى اللهِ، لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللهِ",
+    "teksLatin": "Bismillāhi, tawakkaltu 'alallāhi, lā ḥaula wa lā quwwata illā billāh",
+    "arti": "Dengan nama Allah, aku bertawakal kepada Allah. Tidak ada daya dan kekuatan kecuali dengan pertolongan Allah.",
+    "audioUrl": "",
+    "tips": "Dibaca saat keluar dari rumah menuju perjalanan ibadah haji atau umrah (HR. Shahih Ibn Hibban 3/104)."
   },
   {
     "id": "doa-safar",
     "nama": "Doa Safar",
     "urutan": 2,
-    "teksArab": "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ",
-    "teksLatin": "Subḥānallażī sakhkhara lanā hāżā wa mā kunnā lahū muqrinīn, wa innā ilā rabbinā lamunqalibūn",
-    "arti": "Mahasuci Allah yang telah menundukkan semua ini bagi kami padahal sebelumnya kami tidak mampu menguasainya, dan sesungguhnya kami akan kembali kepada Tuhan kami.",
+    "teksArab": "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا، وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا، وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالأَهْلِ",
+    "teksLatin": "Allāhu akbar, Allāhu akbar, Allāhu akbar, subḥānallażī sakhkhara lanā hāżā, wa mā kunnā lahū muqrinīn, wa innā ilā rabbinā lamunqalibūn. Allāhumma innā nas'aluka fī safarinā hāżal-birra wat-taqwā, wa minal-'amali mā tarḍā. Allāhumma hawwin 'alainā safaranā hāżā, waṭwi 'annā bu'dah. Allāhumma antaṣ-ṣāḥibu fis-safari, wal-khalīfatu fil-ahl. Allāhumma innī a'ūżu bika min wa'ṡā'is-safari, wa ka'ābatil-manẓari, wa sū'il-munqalabi fil-māli wal-ahl",
+    "arti": "Allah Mahabesar (3x). Mahasuci Allah yang telah menundukkan semua ini bagi kami padahal kami sebelumnya tidak mampu menguasainya, dan sesungguhnya kami akan kembali kepada Tuhan kami. Ya Allah, sesungguhnya kami memohon kepada-Mu kebaikan dan ketakwaan dalam perjalanan ini, serta amal yang Engkau ridai. Ya Allah, mudahkanlah perjalanan kami ini dan dekatkanlah jaraknya. Ya Allah, Engkaulah teman dalam perjalanan dan penjaga keluarga yang ditinggalkan. Ya Allah, aku berlindung kepada-Mu dari kesulitan perjalanan, pemandangan yang menyedihkan, dan keadaan yang buruk pada harta dan keluarga (HR. Shahih Muslim 2/978).",
     "audioUrl": "/audio/manasik/doa-safar.mp3",
-    "tips": "Dibaca saat mulai menaiki kendaraan menuju Tanah Suci agar perjalanan diberkahi dan dilindungi Allah."
+    "tips": "Dibaca saat menaiki kendaraan (bus atau pesawat) ketika memulai perjalanan menuju Tanah Suci."
+  },
+  {
+    "id": "niat-umroh",
+    "nama": "Talbiyyah Ihrom Umroh",
+    "urutan": 3,
+    "teksArab": "لَبَّيْكَ اللهم عُمْرَةً، اللهمَّ هَذِهِ عُمْرَةٌ لاَ رِيَاءَ فِيهَا وَلاَ سُمْعَةَ",
+    "teksLatin": "Labbaikallāhumma 'umratan, Allāhumma hāżihī 'umratun lā riyā'a fīhā wa lā sum'ah",
+    "arti": "Aku penuhi panggilan-Mu ya Allah untuk berumrah. Ya Allah, ini adalah umrah yang tidak ada riya dan sum'ah di dalamnya.",
+    "audioUrl": "/audio/manasik/niat-umroh.mp3",
+    "tips": "Diucapkan saat berniat ihram umrah dari miqat setelah mengenakan pakaian ihram."
   },
   {
     "id": "talbiyah",
-    "nama": "Talbiyah",
-    "urutan": 3,
-    "teksArab": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ لَا شَرِيكَ لَكَ",
-    "teksLatin": "Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni'mata laka wal-mulka lā syarīka lak",
-    "arti": "Aku penuhi panggilan-Mu ya Allah, aku penuhi panggilan-Mu. Tiada sekutu bagi-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan adalah milik-Mu, tiada sekutu bagi-Mu.",
+    "nama": "Bacaan Talbiyyah",
+    "urutan": 4,
+    "teksArab": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ",
+    "teksLatin": "Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni'mata laka wal-mulk, lā syarīka lak",
+    "arti": "Aku penuhi panggilan-Mu ya Allah, aku penuhi panggilan-Mu. Aku penuhi panggilan-Mu, tiada sekutu bagi-Mu, aku penuhi panggilan-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan adalah milik-Mu, tiada sekutu bagi-Mu (HR. Shahih Al-Bukhari 2/138).",
     "audioUrl": "",
-    "tips": "Perbanyak membaca talbiyah sejak berihram dari miqat hingga menjelang melempar Jumrah Aqabah pada 10 Zulhijjah."
+    "tips": "Perbanyak membaca talbiyah sejak berihram dari miqat hingga tiba di Baitullah atau sebelum melempar Jumrah Aqabah."
   },
   {
-    "id": "masuk-masjidil-haram",
-    "nama": "Doa Masuk Masjidil Haram",
-    "urutan": 4,
-    "teksArab": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+    "id": "doa-menuju-masjid",
+    "nama": "Doa Menuju Masjid",
+    "urutan": 5,
+    "teksArab": "اللهمَّ اجْعَلْ فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَاجْعَلْ فِي سَمْعِي نُورًا، وَاجْعَلْ فِي بَصَرِي نُورًا، وَاجْعَلْ مِنْ خَلْفِي نُورًا، وَمِنْ أَمَامِي نُورًا، وَاجْعَلْ مِنْ فَوْقِي نُورًا، وَمِنْ تَحْتِي نُورًا، اللهمَّ أَعْطِنِي نُورًا",
+    "teksLatin": "Allāhummaj'al fī qalbī nūran, wa fī lisānī nūran, waj'al fī sam'ī nūran, waj'al fī baṣarī nūran, waj'al min khalfī nūran, wa min amāmī nūran, waj'al min fauqī nūran, wa min taḥtī nūran, Allāhumma a'ṭinī nūrā",
+    "arti": "Ya Allah, jadikanlah cahaya di hatiku, cahaya di lisanku, cahaya di pendengaranku, cahaya di penglihatanku, cahaya di belakangku, cahaya di depanku, cahaya di atasku, dan cahaya di bawahku. Ya Allah, karuniakanlah cahaya kepadaku (HR. Shahih Muslim 1/530).",
+    "audioUrl": "/audio/manasik/doa-menuju-masjid.mp3",
+    "tips": "Dibaca ketika berjalan menuju Masjidil Haram atau masjid untuk melaksanakan shalat dan ibadah."
+  },
+  {
+    "id": "sholawat-nabi",
+    "nama": "Sholawat kepada Nabi",
+    "urutan": 6,
+    "teksArab": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+    "teksLatin": "Allāhumma ṣalli 'alā Muḥammadin wa 'alā āli Muḥammad, kamā ṣallaita 'alā Ibrāhīma wa 'alā āli Ibrāhīm, innaka ḥamīdun majīd. Allāhumma bārik 'alā Muḥammadin wa 'alā āli Muḥammad, kamā bārakta 'alā Ibrāhīma wa 'alā āli Ibrāhīm, innaka ḥamīdun majīd",
+    "arti": "Ya Allah, limpahkanlah rahmat kepada Nabi Muhammad dan keluarga Nabi Muhammad, sebagaimana Engkau telah melimpahkan rahmat kepada Nabi Ibrahim dan keluarga Nabi Ibrahim. Sesungguhnya Engkau Maha Terpuji lagi Maha Mulia. Ya Allah, berkahilah Nabi Muhammad dan keluarga Nabi Muhammad, sebagaimana Engkau telah memberkahi Nabi Ibrahim dan keluarga Nabi Ibrahim. Sesungguhnya Engkau Maha Terpuji lagi Maha Mulia (HR. Shahih Al-Bukhari 4/146).",
+    "audioUrl": "",
+    "tips": "Dibaca saat bershalawat kepada Rasulullah ﷺ, termasuk sebelum memasuki masjid atau saat berziarah."
+  },
+  {
+    "id": "salam-kepada-nabi",
+    "nama": "Salam kepada Nabi",
+    "urutan": 7,
+    "teksArab": "السَّلاَمُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ، السَّلاَمُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ",
+    "teksLatin": "As-salāmu 'alaika ayyuhan-nabiyyu wa raḥmatullāhi wa barakātuh, as-salāmu 'alainā wa 'alā 'ibādillāhiṣ-ṣāliḥīn",
+    "arti": "Semoga keselamatan, rahmat Allah, dan keberkahan-Nya tercurah kepadamu wahai Nabi. Semoga keselamatan juga tercurah kepada kami dan kepada hamba-hamba Allah yang saleh (HR. Shahih Al-Bukhari 1/166).",
+    "audioUrl": "/audio/manasik/salam-kepada-nabi.mp3",
+    "tips": "Ucapkan salam dengan penuh adab dan khusyuk."
+  },
+  {
+    "id": "doa-depan-masjid",
+    "nama": "Doa di Depan Masjid",
+    "urutan": 8,
+    "teksArab": "أَعُوذُ بِاللهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ",
+    "teksLatin": "A'ūżu billāhil-'aẓīm, wa biwajhihil-karīm, wa sulṭānihil-qadīm, minasy-syaiṭānir-rajīm",
+    "arti": "Aku berlindung kepada Allah Yang Maha Agung, dengan wajah-Nya Yang Maha Mulia, dan dengan kekuasaan-Nya yang abadi, dari godaan setan yang terkutuk (HR. Sunan Abi Dawud 1/127).",
+    "audioUrl": "/audio/manasik/doa-depan-masjid.mp3",
+    "tips": "Dibaca ketika berada di depan pintu masjid sebelum melangkah masuk ke dalam masjid."
+  },
+  {
+    "id": "doa-masuk-masjid",
+    "nama": "Doa Masuk Masjid",
+    "urutan": 9,
+    "teksArab": "اللهمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
     "teksLatin": "Allāhummaftaḥ lī abwāba raḥmatik",
-    "arti": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.",
+    "arti": "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu (HR. Shahih Muslim 1/494).",
     "audioUrl": "/audio/manasik/doa-masuk-masjid.mp3",
     "tips": "Dahulukan kaki kanan saat melangkah masuk ke Masjidil Haram dengan hati yang khusyuk."
   },
   {
-    "id": "melihat-kabah",
+    "id": "doa-melihat-kabah",
     "nama": "Doa Melihat Ka'bah",
-    "urutan": 5,
-    "teksArab": "اللَّهُمَّ زِدْ هَٰذَا الْبَيْتَ تَشْرِيفًا وَتَعْظِيمًا وَتَكْرِيمًا وَمَهَابَةً",
-    "teksLatin": "Allāhumma zid hāżal-baita tasyrīfan wa ta'ẓīman wa takrīman wa mahābah",
-    "arti": "Ya Allah, tambahkanlah kemuliaan, keagungan, kehormatan, dan kewibawaan pada Baitullah ini.",
+    "urutan": 10,
+    "teksArab": "اللهمَّ أَنْتَ السَّلاَمُ وَمِنْكَ السَّلاَمُ فَحَيِّنَا رَبَّنَا بِالسَّلاَمِ",
+    "teksLatin": "Allāhumma antas-salāmu wa minkas-salāmu faḥayyinā rabbanā bis-salām",
+    "arti": "Ya Allah, Engkaulah Maha Pemberi keselamatan dan dari-Mu datangnya keselamatan, maka hidupkanlah kami wahai Tuhan kami dengan penuh keselamatan (Al-Sunan Al-Kubra lil-Baihaqi 5/118).",
     "audioUrl": "/audio/manasik/doa-melihat-kabah.mp3",
-    "tips": "Panjatkan doa dengan tenang dan penuh harap saat pandangan pertama tertuju pada Ka'bah."
+    "tips": "Dibaca saat pandangan pertama tertuju pada Ka'bah ketika memasuki Masjidil Haram."
   },
   {
-    "id": "doa-tawaf",
-    "nama": "Doa Tawaf",
-    "urutan": 6,
-    "teksArab": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
-    "teksLatin": "Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā 'ażāban-nār",
-    "arti": "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, serta lindungilah kami dari siksa neraka.",
+    "id": "doa-memulai-tawaf",
+    "nama": "Doa Memulai Thowaf",
+    "urutan": 11,
+    "teksArab": "بِسْمِ اللهِ، وَاللهُ أَكْبَرُ",
+    "teksLatin": "Bismillāhi, wallāhu akbar",
+    "arti": "Dengan nama Allah, dan Allah Mahabesar.",
     "audioUrl": "",
-    "tips": "Dibaca khususnya saat berjalan di antara Rukun Yamani dan Hajar Aswad pada setiap putaran tawaf."
+    "tips": "Dibaca sambil menghadap ke Hajar Aswad dan melambaikan tangan kanan (istilam) saat memulai setiap putaran thawaf."
   },
   {
-    "id": "minum-zamzam",
+    "id": "doa-rukun-yamani",
+    "nama": "Doa Mengusap Rukun Yamani",
+    "urutan": 12,
+    "teksArab": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    "teksLatin": "Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā 'ażāban-nār",
+    "arti": "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami dari siksa neraka (QS. Al-Baqarah: 201).",
+    "audioUrl": "",
+    "tips": "Dibaca saat berjalan di antara Rukun Yamani dan Hajar Aswad pada setiap putaran thawaf."
+  },
+  {
+    "id": "doa-maqom-ibrahim",
+    "nama": "Sholat di Maqom Ibrohim",
+    "urutan": 13,
+    "teksArab": "وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى",
+    "teksLatin": "Wattakhiżū min maqāmi Ibrāhīma muṣallā",
+    "arti": "Dan jadikanlah sebagian maqam Ibrahim sebagai tempat shalat (QS. Al-Baqarah: 125).",
+    "audioUrl": "/audio/manasik/doa-maqom-ibrahim.mp3",
+    "tips": "Dibaca saat menuju Maqam Ibrahim setelah selesai 7 putaran thawaf, lalu shalat sunnah 2 rakaat (rakaat pertama membaca Al-Fatihah & Al-Kafirun, rakaat kedua Al-Fatihah & Al-Ikhlas)."
+  },
+  {
+    "id": "doa-minum-zamzam",
     "nama": "Doa Minum Air Zamzam",
-    "urutan": 7,
-    "teksArab": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا وَاسِعًا وَشِفَاءً مِنْ كُلِّ دَاءٍ",
+    "urutan": 14,
+    "teksArab": "اللهمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا وَاسِعًا وَشِفَاءً مِنْ كُلِّ دَاءٍ",
     "teksLatin": "Allāhumma innī as'aluka 'ilman nāfi'an wa rizqan wāsi'an wa syifā'an min kulli dā'",
-    "arti": "Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan dari segala penyakit.",
+    "arti": "Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan dari segala penyakit (HR. Sunan Ad-Daraquthni 3/354).",
     "audioUrl": "/audio/manasik/doa-minum-zamzam.mp3",
-    "tips": "Minumlah dengan tangan kanan menghadap kiblat dalam tiga kali tegukan disertai niat baik."
+    "tips": "Minumlah air zamzam dengan tangan kanan setelah selesai shalat di Maqam Ibrahim disertai doa dan niat baik."
   },
   {
-    "id": "doa-sai",
-    "nama": "Doa Sa'i (Shafa dan Marwah)",
-    "urutan": 8,
-    "teksArab": "إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ",
-    "teksLatin": "Innaṣ-ṣafā wal-marwata min sya'ā'irillāh",
-    "arti": "Sesungguhnya Shafa dan Marwah adalah sebagian dari syiar-syiar Allah.",
+    "id": "doa-menuju-shafa",
+    "nama": "Doa Menuju Shofa",
+    "urutan": 15,
+    "teksArab": "إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللهِ، فَمَنْ حَجَّ الْبَيْتَ أَوِ اعْتَمَرَ فَلاَ جُنَاحَ عَلَيْهِ أَنْ يَطَّوَّفَ بِهِمَا، وَمَنْ تَطَوَّعَ خَيْرًا فَإِنَّ اللهَ شَاكِرٌ عَلِيمٌ",
+    "teksLatin": "Innaṣ-ṣafā wal-marwata min sya'ā'irillāh, faman ḥajjal-baita awi'tamara falā junāḥa 'alaihi ay yaṭṭawwafa bihimā, wa man taṭawwa'a khairan fa'innallāha syākirun 'alīm",
+    "arti": "Sesungguhnya Shafa dan Marwah adalah sebagian dari syiar Allah. Maka barang siapa yang beribadah haji ke Baitullah atau berumrah, maka tidak ada dosa baginya mengerjakan sa'i antara keduanya. Dan barang siapa yang mengerjakan suatu kebajikan dengan kerelaan hati, maka sesungguhnya Allah Maha Mensyukuri kebaikan lagi Maha Mengetahui (QS. Al-Baqarah: 158).",
+    "audioUrl": "/audio/manasik/doa-menuju-shafa.mp3",
+    "tips": "Dibaca ketika mendekati dan menuju Bukit Shafa untuk memulai ibadah sa'i."
+  },
+  {
+    "id": "doa-bukit-shafa",
+    "nama": "Doa Sampai Bukit Shofa",
+    "urutan": 16,
+    "teksArab": "أَبْدَأُ بِمَا بَدَأَ اللهُ بِهِ",
+    "teksLatin": "Abda'u bimā bada'allāhu bih",
+    "arti": "Aku memulai dengan apa yang Allah mulai dengannya (HR. Shahih Muslim 2/888).",
+    "audioUrl": "/audio/manasik/doa-bukit-shafa.mp3",
+    "tips": "Diucapkan saat tiba di Bukit Shafa sebelum menghadap kiblat dan berzikir."
+  },
+  {
+    "id": "doa-shafa-marwah",
+    "nama": "Doa di Bukit Shofa dan Marwah",
+    "urutan": 17,
+    "teksArab": "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الأَحْزَابَ وَحْدَهُ",
+    "teksLatin": "Allāhu akbar, Allāhu akbar, Allāhu akbar. Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli syai'in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa'dah, wa naṣara 'abdah, wa hazamal-aḥzāba waḥdah",
+    "arti": "Allah Mahabesar (3x). Tiada Tuhan selain Allah Yang Maha Esa, tiada sekutu bagi-Nya. Milik-Nya segala kerajaan dan segala puji, dan Dia Mahakuasa atas segala sesuatu. Tiada Tuhan selain Allah Yang Maha Esa, Dia telah menepati janji-Nya, menolong hamba-Nya, dan mengalahkan golongan musuh sendirian (HR. Shahih Muslim 2/888).",
     "audioUrl": "/audio/manasik/doa-shafa-marwah.mp3",
-    "tips": "Dibaca saat memulai sa'i di Bukit Shafa, lalu perbanyak zikir dan doa sepanjang tujuh perjalanan antara Shafa dan Marwah."
+    "tips": "Dibaca di atas Bukit Shafa dan Bukit Marwah sambil menghadap kiblat dan mengangkat kedua tangan sebanyak tiga kali diselingi doa pribadi."
+  },
+  {
+    "id": "doa-lampu-hijau-sai",
+    "nama": "Doa di Lampu Hijau (Sa'i)",
+    "urutan": 18,
+    "teksArab": "رَبِّ اغْفِرْ وَارْحَمْ إِنَّكَ أَنْتَ الأَعَزُّ الأَكْرَمُ",
+    "teksLatin": "Rabbigfir warḥam innaka antal-a'azzul-akram",
+    "arti": "Ya Robbi, ampuni dan rahmati aku. Sesungguhnya Engkaulah yang paling perkasa dan paling pemurah (Ad-Du'a lith-Thabarani hal. 272).",
+    "audioUrl": "/audio/manasik/doa-lampu-hijau-sai.mp3",
+    "tips": "Dibaca saat melewati area antara dua lampu hijau ketika sa'i (jemaah laki-laki disunnahkan berlari-lari kecil)."
+  },
+  {
+    "id": "niat-haji",
+    "nama": "Talbiyyah Ihrom Haji",
+    "urutan": 19,
+    "teksArab": "لَبَّيْكَ اللهم حَجًّا، اللهمَّ هَذِهِ حَجَّةٌ لاَ رِيَاءَ فِيهَا وَلاَ سُمْعَةَ",
+    "teksLatin": "Labbaikallāhumma ḥajjan, Allāhumma hāżihī ḥajjatun lā riyā'a fīhā wa lā sum'ah",
+    "arti": "Aku penuhi panggilan-Mu ya Allah untuk berhaji. Ya Allah, ini adalah ibadah haji yang tidak ada riya dan sum'ah di dalamnya.",
+    "audioUrl": "/audio/manasik/niat-haji.mp3",
+    "tips": "Diucapkan saat berniat ihram haji pada 8 Zulhijjah (Hari Tarwiyah) sebelum menuju Mina dan Arafah."
   },
   {
     "id": "doa-wukuf",
-    "nama": "Doa Wukuf di Arafah",
-    "urutan": 9,
-    "teksArab": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+    "nama": "Doa Wukuf di Arofah",
+    "urutan": 20,
+    "teksArab": "لاَ إِلَهَ إِلاَّ اللهُ وَحْدَهُ، لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
     "teksLatin": "Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamdu wa huwa 'alā kulli syai'in qadīr",
-    "arti": "Tiada Tuhan selain Allah Yang Maha Esa, tiada sekutu bagi-Nya. Milik-Nya segala kerajaan dan segala puji, dan Dia Mahakuasa atas segala sesuatu.",
+    "arti": "Tiada Tuhan selain Allah Yang Maha Esa, tiada sekutu bagi-Nya. Milik-Nya segala kerajaan dan segala puji, dan Dia Mahakuasa atas segala sesuatu (Ad-Du'a lith-Thabarani hal. 273).",
     "audioUrl": "",
-    "tips": "Wukuf di Arafah adalah puncak ibadah haji; perbanyak tahlil, istighfar, dan doa dengan khusyuk menghadap kiblat."
+    "tips": "Wukuf di Arafah adalah puncak ibadah haji pada 9 Zulhijjah; perbanyak membaca zikir terbaik ini, istighfar, dan doa dengan khusyuk menghadap kiblat."
   },
   {
-    "id": "doa-mabit",
-    "nama": "Doa Mabit di Muzdalifah/Mina",
-    "urutan": 10,
-    "teksArab": "اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
-    "teksLatin": "Allāhumma a'innī 'alā żikrika wa syukrika wa ḥusni 'ibādatik",
-    "arti": "Ya Allah, bantulah aku untuk selalu mengingat-Mu, bersyukur kepada-Mu, dan memperbagus ibadah kepada-Mu.",
+    "id": "takbir-mina",
+    "nama": "Bacaan Takbir ketika di Mina",
+    "urutan": 21,
+    "teksArab": "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، لاَ إِلَهَ إِلاَّ اللهُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ",
+    "teksLatin": "Allāhu akbar, Allāhu akbar, Allāhu akbar, lā ilāha illallāh, Allāhu akbar, Allāhu akbar, wa lillāhil-ḥamd",
+    "arti": "Allah Mahabesar, Allah Mahabesar, Allah Mahabesar. Tiada Tuhan selain Allah. Allah Mahabesar, Allah Mahabesar, dan segala puji hanya bagi Allah.",
     "audioUrl": "",
-    "tips": "Saat bermalam di Muzdalifah dan Mina, perbanyak zikir di Masy'aril Haram dan siapkan kerikil untuk melempar jumrah."
+    "tips": "Perbanyak mengumandangkan takbir ini selama bermalam (mabit) di Mina pada hari-hari Tasyrik."
   },
   {
     "id": "lempar-jumrah",
-    "nama": "Doa Lempar Jumrah",
-    "urutan": 11,
-    "teksArab": "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ رَجْمًا لِلشَّيَاطِينِ وَرِضًا لِلرَّحْمَٰنِ",
-    "teksLatin": "Bismillāhi wallāhu akbar, rajman lisy-syayāṭīni wa riḍan lir-raḥmān",
-    "arti": "Dengan nama Allah, Allah Mahabesar, sebagai lemparan untuk mengusir setan dan mengharap rida Yang Maha Pengasih.",
+    "nama": "Doa Melempar Jumroh",
+    "urutan": 22,
+    "teksArab": "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ",
+    "teksLatin": "Allāhu akbar (7x pada setiap lemparan kerikil)",
+    "arti": "Allah Mahabesar (diucapkan setiap kali melempar satu kerikil hingga tujuh kali pada Jumrah Ula, Wustha, dan Aqabah).",
     "audioUrl": "",
-    "tips": "Ucapkan takbir pada setiap lemparan kerikil satu per satu hingga tujuh kali pada masing-masing jumrah."
-  },
-  {
-    "id": "doa-tahallul",
-    "nama": "Doa Tahallul",
-    "urutan": 12,
-    "teksArab": "اللَّهُمَّ اغْفِرْ لِلْمُحَلِّقِينَ وَالْمُقَصِّرِينَ",
-    "teksLatin": "Allāhummagfir lil-muḥalliqīna wal-muqaṣṣirīn",
-    "arti": "Ya Allah, ampunilah orang-orang yang mencukur habis rambutnya dan yang memendekkannya.",
-    "audioUrl": "",
-    "tips": "Dibaca saat mencukur atau memotong rambut sebagai tanda selesainya larangan ihram."
+    "tips": "Lemparkan 7 butir kerikil satu per satu sambil mengucapkan 'Allāhu akbar' di Jumrah Ula, Wustha, dan Aqabah."
   }
 ]
