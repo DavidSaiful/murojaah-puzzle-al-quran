@@ -15,9 +15,9 @@ const amiri = Amiri({
 });
 
 export const metadata: Metadata = {
-  title: "Murojaah Puzzle Al-Quran",
+  title: "Ruang Latihan Ibadah Digital",
   description:
-    "Latih hafalan Al-Quran dengan menyusun potongan kata ayat secara interaktif.",
+    "Al-Quran, Sholat, dan Manasik Haji Interaktif — Belajar mandiri dengan koreksi otomatis.",
 };
 
 export default function RootLayout({
@@ -35,7 +35,8 @@ export default function RootLayout({
         </main>
 
         <footer className="border-t border-stone-200 bg-white py-4 text-center text-xs text-stone-500">
-          Murojaah Puzzle Al-Quran &bull; Tahap 1 (Data Statis Lokal)
+          Ruang Latihan Ibadah Digital &bull; Al-Quran, Sholat &amp; Manasik
+          Haji
         </footer>
       </body>
     </html>

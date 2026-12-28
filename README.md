@@ -1,6 +1,6 @@
-# Murojaah Puzzle Al-Quran
+# Ruang Latihan Ibadah Digital
 
-Aplikasi latihan hafalan Al-Quran (Susun Kata) berbasis Next.js App Router, TypeScript, Tailwind CSS, dan penyimpanan skor/sesi ke Google Drive menggunakan OAuth 2.0.
+Aplikasi latihan hafalan Al-Quran, Sholat, dan Manasik Haji interaktif berbasis Next.js App Router, TypeScript, Tailwind CSS, serta penyimpanan skor/sesi ke Google Drive menggunakan OAuth 2.0.
 
 ## Konfigurasi Awal (Lokal)
 

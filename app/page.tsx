@@ -92,14 +92,15 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <section className="rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 p-6 text-white shadow-md sm:p-8">
         <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-50">
-          Latihan Hafalan
+          Belajar Mandiri dengan Koreksi Otomatis
         </span>
         <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-          Murojaah Puzzle Al-Quran
+          Ruang Latihan Ibadah Digital
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-emerald-50/90 sm:text-base">
-          Pilih surah pendek di bawah ini untuk memulai tantangan Susun Kata.
-          Susun potongan kata bahasa Arab hingga membentuk ayat yang benar.
+          Al-Quran, Sholat, dan Manasik Haji Interaktif. Pilih materi latihan di
+          bawah ini untuk berlatih hafalan, tilawah, bacaan sholat, dan doa
+          manasik secara mandiri.
         </p>
       </section>
 

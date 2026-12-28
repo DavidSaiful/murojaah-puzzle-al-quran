@@ -222,10 +222,10 @@ export default function Navbar() {
           </span>
           <div>
             <p className="text-base font-bold leading-tight tracking-tight">
-              Murojaah Puzzle
+              Ruang Latihan Ibadah Digital
             </p>
             <p className="text-xs font-medium text-emerald-700">
-              Al-Quran Susun Kata
+              Al-Quran, Sholat &amp; Manasik Haji
             </p>
           </div>
         </Link>
