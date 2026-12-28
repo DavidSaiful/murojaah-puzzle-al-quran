@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
+import {
+  claimAudioFocus,
+  getSpeechRate,
+  getStoredPlaybackSpeed,
+  type PlaybackSpeed,
+  releaseAudioFocus,
+  saveStoredPlaybackSpeed,
+} from "@/lib/audioManager";
 
 export interface SholatStep {
   id: string;
@@ -104,9 +113,14 @@ export default function SholatStepCard({
 }: SholatStepCardProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(() =>
+    getStoredPlaybackSpeed()
+  );
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isSpeakingRef = useRef(false);
 
-  const stopAudio = () => {
+  const stopAudio = useCallback(() => {
+    isSpeakingRef.current = false;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -116,65 +130,101 @@ export default function SholatStepCard({
       window.speechSynthesis.cancel();
     }
     setIsPlaying(false);
-  };
+  }, []);
 
   useEffect(() => {
     stopAudio();
+    releaseAudioFocus(stopAudio);
     setAudioNotice(null);
     return () => {
       stopAudio();
+      releaseAudioFocus(stopAudio);
     };
-  }, [step.id]);
+  }, [step.id, stopAudio]);
 
-  const playWithSpeechSynthesis = () => {
+  const playWithSpeechSynthesis = (
+    speed: PlaybackSpeed = playbackSpeed,
+    lang: "ar-SA" | "id-ID" = "ar-SA"
+  ) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setAudioNotice("Browser tidak mendukung pemutaran audio suara.");
+      setAudioNotice("Audio tidak tersedia di perangkat ini.");
       setIsPlaying(false);
+      releaseAudioFocus(stopAudio);
       return;
     }
 
     window.speechSynthesis.cancel();
-    const cleanedArabic = step.teksArab.replace(/۝/g, " ");
-    const utterance = new SpeechSynthesisUtterance(cleanedArabic);
-    utterance.lang = "ar-SA";
-    utterance.rate = 0.85;
-    utterance.onend = () => setIsPlaying(false);
-    utterance.onerror = () => {
+    const textToSpeak =
+      lang === "ar-SA"
+        ? step.teksArab.replace(/۝/g, " ")
+        : `${step.teksLatin}. ${step.arti}`;
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utterance.lang = lang;
+    utterance.rate = getSpeechRate(speed);
+    utterance.onend = () => {
+      isSpeakingRef.current = false;
       setIsPlaying(false);
-      setAudioNotice("Audio tidak dapat diputar di perangkat ini.");
+      releaseAudioFocus(stopAudio);
+    };
+    utterance.onerror = () => {
+      if (lang === "ar-SA" && step.teksLatin) {
+        playWithSpeechSynthesis(speed, "id-ID");
+        return;
+      }
+      isSpeakingRef.current = false;
+      setIsPlaying(false);
+      releaseAudioFocus(stopAudio);
+      setAudioNotice("Audio tidak tersedia.");
     };
 
+    isSpeakingRef.current = true;
     setIsPlaying(true);
-    setAudioNotice(null);
+    setAudioNotice(
+      lang === "id-ID" ? "Menggunakan suara pembacaan Latin/Arti (id-ID)." : null
+    );
     window.speechSynthesis.speak(utterance);
   };
 
   const handleToggleAudio = () => {
     if (isPlaying) {
       stopAudio();
+      releaseAudioFocus(stopAudio);
       return;
     }
 
     setAudioNotice(null);
+    claimAudioFocus(stopAudio);
 
     if (step.audioUrl && step.audioUrl.trim().length > 0) {
       const audio = new Audio(step.audioUrl);
+      audio.playbackRate = playbackSpeed;
       audioRef.current = audio;
       setIsPlaying(true);
       audio.onended = () => {
         setIsPlaying(false);
         audioRef.current = null;
+        releaseAudioFocus(stopAudio);
       };
       audio.onerror = () => {
         audioRef.current = null;
-        playWithSpeechSynthesis();
+        playWithSpeechSynthesis(playbackSpeed);
       };
       audio.play().catch(() => {
         audioRef.current = null;
-        playWithSpeechSynthesis();
+        playWithSpeechSynthesis(playbackSpeed);
       });
     } else {
-      playWithSpeechSynthesis();
+      playWithSpeechSynthesis(playbackSpeed);
+    }
+  };
+
+  const handleSpeedChange = (nextSpeed: PlaybackSpeed) => {
+    setPlaybackSpeed(nextSpeed);
+    saveStoredPlaybackSpeed(nextSpeed);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = nextSpeed;
+    } else if (isPlaying && isSpeakingRef.current) {
+      playWithSpeechSynthesis(nextSpeed);
     }
   };
 
@@ -234,6 +284,14 @@ export default function SholatStepCard({
           {audioNotice}
         </p>
       )}
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-100 bg-stone-50/70 px-3 py-2">
+        <PlaybackSpeedControl
+          speed={playbackSpeed}
+          onChange={handleSpeedChange}
+          compact
+        />
+      </div>
 
       {!hideMovementIdentity && (
         <div className="mt-5 rounded-xl bg-stone-50 p-4">

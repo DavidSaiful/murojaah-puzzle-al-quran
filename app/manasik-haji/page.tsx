@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import doaData from "@/data/doa-haji.json";
 import DoaHajiCard, { type DoaHajiItem } from "@/components/DoaHajiCard";
+import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
+import {
+  claimAudioFocus,
+  getSpeechRate,
+  getStoredPlaybackSpeed,
+  type PlaybackSpeed,
+  releaseAudioFocus,
+  saveStoredPlaybackSpeed,
+} from "@/lib/audioManager";
 
 type Mode = "panduan" | "mandiri" | "kuis";
 type RepeatOption = 1 | 2 | 3 | 5 | "loop";
@@ -75,9 +84,15 @@ export default function ManasikHajiPage() {
   const [isRangePlaying, setIsRangePlaying] = useState(false);
   const [rangeActivePos, setRangeActivePos] = useState(0);
   const [currentRepeat, setCurrentRepeat] = useState(1);
+  const [rangeAudioNotice, setRangeAudioNotice] = useState<string | null>(null);
+  const [rangeSpeed, setRangeSpeed] = useState<PlaybackSpeed>(() =>
+    getStoredPlaybackSpeed()
+  );
 
   const rangePlayingRef = useRef(false);
   const rangeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const rangeSpeedRef = useRef<PlaybackSpeed>(rangeSpeed);
+  rangeSpeedRef.current = rangeSpeed;
 
   useEffect(() => {
     try {
@@ -110,7 +125,7 @@ export default function ManasikHajiPage() {
     return items.filter((d) => d.urutan >= lo && d.urutan <= hi);
   }, [items, rangeStart, rangeEnd]);
 
-  const stopRangePlayer = () => {
+  const stopRangePlayer = useCallback(() => {
     rangePlayingRef.current = false;
     setIsRangePlaying(false);
     setRangeActivePos(0);
@@ -122,15 +137,20 @@ export default function ManasikHajiPage() {
       rangeAudioRef.current.pause();
       rangeAudioRef.current.currentTime = 0;
     }
-  };
+    releaseAudioFocus(stopRangePlayer);
+  }, []);
 
   useEffect(() => {
     return () => {
       stopRangePlayer();
     };
-  }, []);
+  }, [stopRangePlayer]);
 
-  const speakOrPlayItem = (pos: number, loopNum: number) => {
+  const speakOrPlayItem = (
+    pos: number,
+    loopNum: number,
+    lang: "ar-SA" | "id-ID" = "ar-SA"
+  ) => {
     if (!rangePlayingRef.current) return;
     const doa = rangeItems[pos];
     if (!doa) return;
@@ -149,25 +169,42 @@ export default function ManasikHajiPage() {
       }
     };
 
+    const speakItem = (targetLang: "ar-SA" | "id-ID") => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const text =
+          targetLang === "ar-SA"
+            ? doa.teksArab
+            : `${doa.teksLatin}. ${doa.arti}`;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = targetLang;
+        utterance.rate = getSpeechRate(rangeSpeedRef.current);
+        utterance.onend = advanceNext;
+        utterance.onerror = () => {
+          if (targetLang === "ar-SA" && doa.teksLatin) {
+            speakItem("id-ID");
+            return;
+          }
+          setRangeAudioNotice("Audio tidak tersedia.");
+          stopRangePlayer();
+        };
+        window.speechSynthesis.speak(utterance);
+      } else {
+        setRangeAudioNotice("Audio tidak tersedia di perangkat ini.");
+        stopRangePlayer();
+      }
+    };
+
     if (doa.audioUrl && rangeAudioRef.current) {
       rangeAudioRef.current.src = doa.audioUrl;
+      rangeAudioRef.current.playbackRate = rangeSpeedRef.current;
       rangeAudioRef.current.onended = advanceNext;
-      rangeAudioRef.current.onerror = advanceNext;
-      rangeAudioRef.current.play().catch(advanceNext);
+      rangeAudioRef.current.onerror = () => speakItem(lang);
+      rangeAudioRef.current.play().catch(() => speakItem(lang));
       return;
     }
 
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(doa.teksArab);
-      utterance.lang = "ar-SA";
-      utterance.rate = 0.85;
-      utterance.onend = advanceNext;
-      utterance.onerror = advanceNext;
-      window.speechSynthesis.speak(utterance);
-    } else {
-      stopRangePlayer();
-    }
+    speakItem(lang);
   };
 
   const handleStartRangePlay = () => {
@@ -176,6 +213,8 @@ export default function ManasikHajiPage() {
       stopRangePlayer();
       return;
     }
+    setRangeAudioNotice(null);
+    claimAudioFocus(stopRangePlayer);
     rangePlayingRef.current = true;
     setIsRangePlaying(true);
     speakOrPlayItem(0, 1);
@@ -360,7 +399,7 @@ export default function ManasikHajiPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleStartRangePlay}
@@ -372,6 +411,18 @@ export default function ManasikHajiPage() {
             >
               {isRangePlaying ? "■ Stop Rentang" : "▶ Putar Rentang Doa"}
             </button>
+            <PlaybackSpeedControl
+              speed={rangeSpeed}
+              onChange={(nextSpeed) => {
+                setRangeSpeed(nextSpeed);
+                rangeSpeedRef.current = nextSpeed;
+                saveStoredPlaybackSpeed(nextSpeed);
+                if (rangeAudioRef.current) {
+                  rangeAudioRef.current.playbackRate = nextSpeed;
+                }
+              }}
+              compact
+            />
           </div>
 
           <div className="text-xs text-stone-500">
@@ -382,6 +433,12 @@ export default function ManasikHajiPage() {
             </strong>
           </div>
         </div>
+
+        {rangeAudioNotice && (
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800">
+            {rangeAudioNotice}
+          </p>
+        )}
       </section>
 
       {/* Mode Tabs */}

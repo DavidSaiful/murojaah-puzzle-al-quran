@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ayatData from "@/data/ayat.json";
+import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
+import {
+  claimAudioFocus,
+  getStoredPlaybackSpeed,
+  type PlaybackSpeed,
+  releaseAudioFocus,
+  saveStoredPlaybackSpeed,
+} from "@/lib/audioManager";
 import {
   formatSurahLabel,
   getSurahMushafNumber,
@@ -38,7 +46,7 @@ export default function SurahPlayer({
 }: SurahPlayerProps) {
   const allEntries = ayatData as FullAyatEntry[];
 
-  const juz30Surahs = useMemo(() => {
+  const availableSurahs = useMemo(() => {
     const map = new Map<string, number>();
     for (const item of allEntries) {
       map.set(item.surah, (map.get(item.surah) ?? 0) + 1);
@@ -48,16 +56,39 @@ export default function SurahPlayer({
         nama,
         jumlahAyat,
       }))
-    ).filter((s) => s.nomorSurat >= 78 && s.nomorSurat <= 114);
+    );
   }, [allEntries]);
+
+  const juz30Surahs = useMemo(
+    () => availableSurahs.filter((s) => s.nomorSurat >= 78 && s.nomorSurat <= 114),
+    [availableSurahs]
+  );
+
+  const getInitialSurahInput = (nama: string) => {
+    const num = getSurahMushafNumber(nama);
+    return num < 999 ? String(num) : nama;
+  };
 
   const [fromSurah, setFromSurah] = useState<string>(surahName);
   const [toSurah, setToSurah] = useState<string>(surahName);
+  const [fromSurahInput, setFromSurahInput] = useState<string>(() =>
+    getInitialSurahInput(surahName)
+  );
+  const [toSurahInput, setToSurahInput] = useState<string>(() =>
+    getInitialSurahInput(surahName)
+  );
   const [ayatStart, setAyatStart] = useState<number>(1);
   const [ayatEnd, setAyatEnd] = useState<number>(ayatList.length || 1);
+  const [ayatStartInput, setAyatStartInput] = useState<string>("1");
+  const [ayatEndInput, setAyatEndInput] = useState<string>(
+    String(ayatList.length || 1)
+  );
   const [ayatRepeatTarget, setAyatRepeatTarget] =
     useState<AyatRepeatOption>(1);
   const [currentAyatRepeat, setCurrentAyatRepeat] = useState<number>(1);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(() =>
+    getStoredPlaybackSpeed()
+  );
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -124,38 +155,61 @@ export default function SurahPlayer({
 
   const currentAyat = playableAyat[currentIndex];
 
+  const stopSelf = useCallback(() => {
+    shouldAutoAdvanceRef.current = false;
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    setIsPlaying(false);
+  }, []);
+
   // Sync when parent surahName prop changes
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
+    releaseAudioFocus(stopSelf);
     shouldAutoAdvanceRef.current = false;
     const maxAyat = Math.max(
       1,
       allEntries.filter((a) => a.surah === surahName).length || ayatList.length
     );
+    const initialInput = getInitialSurahInput(surahName);
     setFromSurah(surahName);
     setToSurah(surahName);
+    setFromSurahInput(initialInput);
+    setToSurahInput(initialInput);
     setAyatStart(1);
     setAyatEnd(maxAyat);
+    setAyatStartInput("1");
+    setAyatEndInput(String(maxAyat));
     setCurrentIndex(0);
     setCurrentLoop(1);
     setCurrentAyatRepeat(1);
     setIsPlaying(false);
     setIsLoading(false);
     setErrorMsg(null);
-  }, [surahName, ayatList.length, allEntries]);
+  }, [surahName, ayatList.length, allEntries, stopSelf]);
+
+  // Apply playbackSpeed to active audio element whenever speed or track changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackSpeed;
+    }
+  }, [playbackSpeed, currentIndex, currentAyat?.audioUrl]);
+
+  useEffect(() => {
+    return () => {
+      releaseAudioFocus(stopSelf);
+    };
+  }, [stopSelf]);
 
   // Pause when external single-ayat audio starts
   useEffect(() => {
     if (externalStopSignal === 0) return;
-    if (audioRef.current && !audioRef.current.paused) {
-      audioRef.current.pause();
-    }
-    shouldAutoAdvanceRef.current = false;
-    setIsPlaying(false);
-  }, [externalStopSignal]);
+    stopSelf();
+  }, [externalStopSignal, stopSelf]);
 
   // Auto-play next track when advancing sequentially
   useEffect(() => {
@@ -163,10 +217,13 @@ export default function SurahPlayer({
     const audio = audioRef.current;
     if (!audio) return;
 
+    claimAudioFocus(stopSelf);
     audio.load();
+    audio.playbackRate = playbackSpeed;
     audio
       .play()
       .then(() => {
+        audio.playbackRate = playbackSpeed;
         setIsPlaying(true);
         setErrorMsg(null);
       })
@@ -174,11 +231,93 @@ export default function SurahPlayer({
         setIsPlaying(false);
         shouldAutoAdvanceRef.current = false;
       });
-  }, [currentIndex, currentLoop, currentAyatRepeat, currentAyat?.audioUrl]);
+  }, [currentIndex, currentLoop, currentAyatRepeat, currentAyat?.audioUrl, playbackSpeed, stopSelf]);
 
   if (playableAyat.length === 0) {
     return null;
   }
+
+  const resolveSurahFromInput = (raw: string, fallback: string): string => {
+    const trimmed = raw.trim();
+    if (!trimmed) return fallback;
+
+    const byName = availableSurahs.find(
+      (s) => s.nama.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (byName) return byName.nama;
+
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) return fallback;
+
+    const intNum = Math.trunc(parsed);
+    const exactMatch = availableSurahs.find((s) => s.nomorSurat === intNum);
+    if (exactMatch) return exactMatch.nama;
+
+    const clamped = Math.max(78, Math.min(114, intNum));
+    const clampedMatch = juz30Surahs.find((s) => s.nomorSurat === clamped);
+    if (clampedMatch) return clampedMatch.nama;
+
+    if (juz30Surahs.length > 0) {
+      return juz30Surahs.reduce((best, curr) =>
+        Math.abs(curr.nomorSurat - clamped) < Math.abs(best.nomorSurat - clamped)
+          ? curr
+          : best
+      ).nama;
+    }
+    return fallback;
+  };
+
+  const commitSurahRange = (): {
+    changed: boolean;
+    resolvedFrom: string;
+    resolvedTo: string;
+  } => {
+    const resolvedFrom = resolveSurahFromInput(fromSurahInput, fromSurah);
+    const resolvedTo = resolveSurahFromInput(toSurahInput, toSurah);
+    const fromNum = getSurahMushafNumber(resolvedFrom);
+    const toNum = getSurahMushafNumber(resolvedTo);
+    const finalFrom = fromNum > toNum ? resolvedTo : resolvedFrom;
+    const finalTo = fromNum > toNum ? resolvedFrom : resolvedTo;
+
+    const maxAyatForFrom = Math.max(
+      1,
+      allEntries.filter((a) => a.surah === finalFrom).length || ayatList.length
+    );
+
+    const parsedStart = Number(ayatStartInput.trim());
+    const parsedEnd = Number(ayatEndInput.trim());
+    const nextStart =
+      ayatStartInput.trim() !== "" && Number.isFinite(parsedStart)
+        ? Math.max(1, Math.min(maxAyatForFrom, Math.trunc(parsedStart)))
+        : 1;
+    const nextEnd =
+      ayatEndInput.trim() !== "" && Number.isFinite(parsedEnd)
+        ? Math.max(1, Math.min(maxAyatForFrom, Math.trunc(parsedEnd)))
+        : maxAyatForFrom;
+
+    const changed =
+      finalFrom !== fromSurah ||
+      finalTo !== toSurah ||
+      nextStart !== ayatStart ||
+      nextEnd !== ayatEnd;
+
+    setFromSurah(finalFrom);
+    setToSurah(finalTo);
+    setFromSurahInput(getInitialSurahInput(finalFrom));
+    setToSurahInput(getInitialSurahInput(finalTo));
+    setAyatStart(nextStart);
+    setAyatEnd(nextEnd);
+    setAyatStartInput(String(nextStart));
+    setAyatEndInput(String(nextEnd));
+
+    if (changed) {
+      setCurrentIndex(0);
+      setCurrentLoop(1);
+      setCurrentAyatRepeat(1);
+    }
+
+    return { changed, resolvedFrom: finalFrom, resolvedTo: finalTo };
+  };
 
   const handleFromSurahChange = (nextFrom: string) => {
     const fromNum = getSurahMushafNumber(nextFrom);
@@ -194,8 +333,12 @@ export default function SurahPlayer({
     setIsPlaying(false);
     setFromSurah(nextFrom);
     setToSurah(nextTo);
+    setFromSurahInput(getInitialSurahInput(nextFrom));
+    setToSurahInput(getInitialSurahInput(nextTo));
     setAyatStart(1);
     setAyatEnd(nextMax);
+    setAyatStartInput("1");
+    setAyatEndInput(String(nextMax));
     setCurrentIndex(0);
     setCurrentLoop(1);
     setCurrentAyatRepeat(1);
@@ -211,20 +354,33 @@ export default function SurahPlayer({
     setIsPlaying(false);
     setFromSurah(nextFrom);
     setToSurah(nextTo);
+    setFromSurahInput(getInitialSurahInput(nextFrom));
+    setToSurahInput(getInitialSurahInput(nextTo));
     setCurrentIndex(0);
     setCurrentLoop(1);
     setCurrentAyatRepeat(1);
   };
 
   const handlePlayPause = async () => {
+    const { changed } = commitSurahRange();
     const audio = audioRef.current;
     if (!audio || !currentAyat?.audioUrl) return;
+
+    if (changed) {
+      setErrorMsg(null);
+      onPlayStart?.();
+      claimAudioFocus(stopSelf);
+      shouldAutoAdvanceRef.current = true;
+      return;
+    }
 
     if (audio.paused) {
       setErrorMsg(null);
       onPlayStart?.();
+      claimAudioFocus(stopSelf);
       try {
         shouldAutoAdvanceRef.current = true;
+        audio.playbackRate = playbackSpeed;
         await audio.play();
         setIsPlaying(true);
       } catch {
@@ -236,6 +392,7 @@ export default function SurahPlayer({
       shouldAutoAdvanceRef.current = false;
       audio.pause();
       setIsPlaying(false);
+      releaseAudioFocus(stopSelf);
     }
   };
 
@@ -323,8 +480,16 @@ export default function SurahPlayer({
         src={currentAyat?.audioUrl}
         preload="none"
         onLoadStart={() => setIsLoading(true)}
+        onLoadedMetadata={() => {
+          if (audioRef.current) {
+            audioRef.current.playbackRate = playbackSpeed;
+          }
+        }}
         onCanPlay={() => setIsLoading(false)}
         onPlaying={() => {
+          if (audioRef.current) {
+            audioRef.current.playbackRate = playbackSpeed;
+          }
           setIsLoading(false);
           setIsPlaying(true);
         }}
@@ -376,50 +541,90 @@ export default function SurahPlayer({
       <div className="grid gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label
-            htmlFor="player-from-surah"
+            htmlFor="player-from-surah-input"
             className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500"
           >
-            Surah Awal
+            Surah Awal (78–114)
           </label>
-          <select
-            id="player-from-surah"
-            value={fromSurah}
-            onChange={(e) => handleFromSurahChange(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800"
-          >
-            {surahName === "Al-Fatihah" && (
-              <option value="Al-Fatihah">1. Al-Fatihah</option>
-            )}
-            {juz30Surahs.map((s) => (
-              <option key={s.nama} value={s.nama}>
-                {formatSurahLabel(s.nama)}
-              </option>
-            ))}
-          </select>
+          <div className="mt-1 flex items-center gap-1.5">
+            <input
+              id="player-from-surah-input"
+              type="text"
+              inputMode="numeric"
+              value={fromSurahInput}
+              onChange={(e) => setFromSurahInput(e.target.value)}
+              onBlur={() => commitSurahRange()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitSurahRange();
+                }
+              }}
+              placeholder="78–114"
+              aria-label="Ketik nomor atau nama surah awal"
+              className="w-20 shrink-0 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 focus:border-emerald-600 focus:outline-none"
+            />
+            <select
+              id="player-from-surah"
+              aria-label="Pilih surah awal"
+              value={fromSurah}
+              onChange={(e) => handleFromSurahChange(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800"
+            >
+              {surahName === "Al-Fatihah" && (
+                <option value="Al-Fatihah">1. Al-Fatihah</option>
+              )}
+              {juz30Surahs.map((s) => (
+                <option key={s.nama} value={s.nama}>
+                  {formatSurahLabel(s.nama)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div>
           <label
-            htmlFor="player-to-surah"
+            htmlFor="player-to-surah-input"
             className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500"
           >
-            Surah Akhir
+            Surah Akhir (78–114)
           </label>
-          <select
-            id="player-to-surah"
-            value={toSurah}
-            onChange={(e) => handleToSurahChange(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800"
-          >
-            {surahName === "Al-Fatihah" && (
-              <option value="Al-Fatihah">1. Al-Fatihah</option>
-            )}
-            {juz30Surahs.map((s) => (
-              <option key={s.nama} value={s.nama}>
-                {formatSurahLabel(s.nama)}
-              </option>
-            ))}
-          </select>
+          <div className="mt-1 flex items-center gap-1.5">
+            <input
+              id="player-to-surah-input"
+              type="text"
+              inputMode="numeric"
+              value={toSurahInput}
+              onChange={(e) => setToSurahInput(e.target.value)}
+              onBlur={() => commitSurahRange()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitSurahRange();
+                }
+              }}
+              placeholder="78–114"
+              aria-label="Ketik nomor atau nama surah akhir"
+              className="w-20 shrink-0 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 focus:border-emerald-600 focus:outline-none"
+            />
+            <select
+              id="player-to-surah"
+              aria-label="Pilih surah akhir"
+              value={toSurah}
+              onChange={(e) => handleToSurahChange(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800"
+            >
+              {surahName === "Al-Fatihah" && (
+                <option value="Al-Fatihah">1. Al-Fatihah</option>
+              )}
+              {juz30Surahs.map((s) => (
+                <option key={s.nama} value={s.nama}>
+                  {formatSurahLabel(s.nama)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div>
@@ -428,41 +633,39 @@ export default function SurahPlayer({
           </label>
           <div className="mt-1 flex items-center gap-1.5">
             <input
-              type="number"
-              min={1}
-              max={singleSurahMaxAyat}
+              type="text"
+              inputMode="numeric"
               disabled={!isSingleSurah}
-              value={ayatStart}
-              onChange={(e) => {
-                const v = Math.max(
-                  1,
-                  Math.min(singleSurahMaxAyat, Number(e.target.value) || 1)
-                );
-                setAyatStart(v);
-                setCurrentIndex(0);
-                setCurrentAyatRepeat(1);
+              value={ayatStartInput}
+              onChange={(e) => setAyatStartInput(e.target.value)}
+              onBlur={() => commitSurahRange()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitSurahRange();
+                }
               }}
+              placeholder="1"
               aria-label="Dari ayat"
-              className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 disabled:opacity-50"
+              className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 focus:border-emerald-600 focus:outline-none disabled:opacity-50"
             />
             <span className="text-xs text-stone-500">s/d</span>
             <input
-              type="number"
-              min={1}
-              max={singleSurahMaxAyat}
+              type="text"
+              inputMode="numeric"
               disabled={!isSingleSurah}
-              value={ayatEnd}
-              onChange={(e) => {
-                const v = Math.max(
-                  1,
-                  Math.min(singleSurahMaxAyat, Number(e.target.value) || 1)
-                );
-                setAyatEnd(v);
-                setCurrentIndex(0);
-                setCurrentAyatRepeat(1);
+              value={ayatEndInput}
+              onChange={(e) => setAyatEndInput(e.target.value)}
+              onBlur={() => commitSurahRange()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  commitSurahRange();
+                }
               }}
+              placeholder={String(singleSurahMaxAyat)}
               aria-label="Sampai ayat"
-              className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 disabled:opacity-50"
+              className="w-16 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-semibold text-stone-800 focus:border-emerald-600 focus:outline-none disabled:opacity-50"
             />
           </div>
         </div>
@@ -564,6 +767,20 @@ export default function SurahPlayer({
             <option value="loop">Ulangi Terus</option>
           </select>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-100 bg-stone-50/70 px-3 py-2">
+        <PlaybackSpeedControl
+          speed={playbackSpeed}
+          onChange={(nextSpeed) => {
+            setPlaybackSpeed(nextSpeed);
+            saveStoredPlaybackSpeed(nextSpeed);
+            if (audioRef.current) {
+              audioRef.current.playbackRate = nextSpeed;
+            }
+          }}
+          compact
+        />
       </div>
 
       {errorMsg && (

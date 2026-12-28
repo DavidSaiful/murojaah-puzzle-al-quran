@@ -4,7 +4,13 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import AyatTajwid, { TajwidLegend } from "@/components/AyatTajwid";
+import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
 import SurahPlayer from "@/components/SurahPlayer";
+import {
+  getStoredPlaybackSpeed,
+  type PlaybackSpeed,
+  saveStoredPlaybackSpeed,
+} from "@/lib/audioManager";
 import { getStoredUserProfile } from "@/lib/reward";
 import { formatSurahLabel, sortSurahsByMushaf } from "@/lib/surahOrder";
 import {
@@ -98,6 +104,9 @@ function TilawahAyatCard({
 }: AyatCardProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(() =>
+    getStoredPlaybackSpeed()
+  );
 
   const [isListening, setIsListening] = useState(false);
   const [spokenTranscript, setSpokenTranscript] = useState("");
@@ -266,7 +275,17 @@ function TilawahAyatCard({
               ref={audioRef}
               src={ayat.audioUrl}
               preload="none"
-              onPlay={() => setIsPlaying(true)}
+              onLoadedMetadata={() => {
+                if (audioRef.current) {
+                  audioRef.current.playbackRate = playbackSpeed;
+                }
+              }}
+              onPlay={() => {
+                if (audioRef.current) {
+                  audioRef.current.playbackRate = playbackSpeed;
+                }
+                setIsPlaying(true);
+              }}
               onPause={() => setIsPlaying(false)}
               onEnded={() => {
                 setIsPlaying(false);
@@ -280,6 +299,17 @@ function TilawahAyatCard({
             >
               {isPlaying ? "❚❚ Jeda Audio Tilawah" : "▶ Putar Audio Tilawah"}
             </button>
+            <PlaybackSpeedControl
+              speed={playbackSpeed}
+              onChange={(nextSpeed) => {
+                setPlaybackSpeed(nextSpeed);
+                saveStoredPlaybackSpeed(nextSpeed);
+                if (audioRef.current) {
+                  audioRef.current.playbackRate = nextSpeed;
+                }
+              }}
+              compact
+            />
           </>
         )}
 

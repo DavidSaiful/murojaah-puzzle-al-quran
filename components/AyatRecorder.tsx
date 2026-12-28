@@ -1,6 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
+import {
+  getStoredPlaybackSpeed,
+  type PlaybackSpeed,
+  saveStoredPlaybackSpeed,
+} from "@/lib/audioManager";
 import { getStoredUserProfile } from "@/lib/reward";
 
 interface AyatRecorderProps {
@@ -53,6 +59,10 @@ export default function AyatRecorder({
   >("idle");
   const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(() =>
+    getStoredPlaybackSpeed()
+  );
+  const recordedAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -352,7 +362,22 @@ export default function AyatRecorder({
       {recordedUrl && (
         <div className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <audio controls src={recordedUrl} className="w-full sm:max-w-sm" />
+            <audio
+              ref={recordedAudioRef}
+              controls
+              src={recordedUrl}
+              onLoadedMetadata={() => {
+                if (recordedAudioRef.current) {
+                  recordedAudioRef.current.playbackRate = playbackSpeed;
+                }
+              }}
+              onPlay={() => {
+                if (recordedAudioRef.current) {
+                  recordedAudioRef.current.playbackRate = playbackSpeed;
+                }
+              }}
+              className="w-full sm:max-w-sm"
+            />
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -380,6 +405,17 @@ export default function AyatRecorder({
               </button>
             </div>
           </div>
+          <PlaybackSpeedControl
+            speed={playbackSpeed}
+            onChange={(nextSpeed) => {
+              setPlaybackSpeed(nextSpeed);
+              saveStoredPlaybackSpeed(nextSpeed);
+              if (recordedAudioRef.current) {
+                recordedAudioRef.current.playbackRate = nextSpeed;
+              }
+            }}
+            compact
+          />
           <p className="text-xs text-stone-500">
             Klik &ldquo;Kirim ke Telegram&rdquo; untuk mengirim audio rekaman ke
             bot/grup Telegram yang terhubung.

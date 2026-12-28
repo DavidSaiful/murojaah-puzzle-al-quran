@@ -4,7 +4,15 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ayatData from "@/data/ayat.json";
 import AyatTajwid from "@/components/AyatTajwid";
+import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
 import SurahPlayer from "@/components/SurahPlayer";
+import {
+  claimAudioFocus,
+  getStoredPlaybackSpeed,
+  type PlaybackSpeed,
+  releaseAudioFocus,
+  saveStoredPlaybackSpeed,
+} from "@/lib/audioManager";
 import {
   getStoredRewardFallback,
   getStoredUserProfile,
@@ -108,6 +116,9 @@ export default function SambungAyatPage() {
   const [tajwidEnabled, setTajwidEnabled] = useState(true);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [stopPlayerSignal, setStopPlayerSignal] = useState(0);
+  const [ayatSpeed, setAyatSpeed] = useState<PlaybackSpeed>(() =>
+    getStoredPlaybackSpeed()
+  );
   const tilawahAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Single surah recording state
@@ -917,14 +928,32 @@ export default function SambungAyatPage() {
             </span>
 
             {currentAyat.audioUrl && (
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
                 <audio
                   ref={tilawahAudioRef}
                   src={currentAyat.audioUrl}
                   preload="none"
-                  onPlay={() => setIsPlayingAudio(true)}
+                  onLoadedMetadata={() => {
+                    if (tilawahAudioRef.current) {
+                      tilawahAudioRef.current.playbackRate = ayatSpeed;
+                    }
+                  }}
+                  onPlay={() => {
+                    if (tilawahAudioRef.current) {
+                      tilawahAudioRef.current.playbackRate = ayatSpeed;
+                    }
+                    claimAudioFocus(() => {
+                      tilawahAudioRef.current?.pause();
+                    });
+                    setIsPlayingAudio(true);
+                  }}
                   onPause={() => setIsPlayingAudio(false)}
-                  onEnded={() => setIsPlayingAudio(false)}
+                  onEnded={() => {
+                    setIsPlayingAudio(false);
+                    releaseAudioFocus(() => {
+                      tilawahAudioRef.current?.pause();
+                    });
+                  }}
                 />
                 <button
                   type="button"
@@ -935,6 +964,17 @@ export default function SambungAyatPage() {
                     ? "❚❚ Jeda Audio Tilawah"
                     : "▶ Putar Audio Tilawah"}
                 </button>
+                <PlaybackSpeedControl
+                  speed={ayatSpeed}
+                  onChange={(nextSpeed) => {
+                    setAyatSpeed(nextSpeed);
+                    saveStoredPlaybackSpeed(nextSpeed);
+                    if (tilawahAudioRef.current) {
+                      tilawahAudioRef.current.playbackRate = nextSpeed;
+                    }
+                  }}
+                  compact
+                />
               </div>
             )}
           </div>
