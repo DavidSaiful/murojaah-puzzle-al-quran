@@ -121,6 +121,30 @@ const GROUP_TWO: NavItem[] = [
       </svg>
     ),
   },
+  {
+    href: "/sholat",
+    label: "Latihan Sholat",
+    tooltip: "Latihan Sholat — panduan urutan rukun, bacaan, audio & kuis gerakan",
+    activeClass: "bg-teal-50 text-[#0d9488] border-teal-200 shadow-sm",
+    idleClass:
+      "text-stone-700 border-transparent hover:bg-teal-50/70 hover:text-[#0d9488]",
+    iconColor: "#0d9488",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110"
+        aria-hidden="true"
+      >
+        <path d="M12 3a3 3 0 0 0-3 3v2H6l-2 4v8h16v-8l-2-4h-3V6a3 3 0 0 0-3-3z" />
+        <path d="M9 20v-5a3 3 0 0 1 6 0v5" />
+      </svg>
+    ),
+  },
 ];
 
 function NavLinkPill({
@@ -183,7 +207,7 @@ export default function Navbar() {
 
         <nav
           aria-label="Navigasi utama"
-          className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2"
         >
           {GROUP_ONE.map((item) => (
             <NavLinkPill
