@@ -145,6 +145,31 @@ const GROUP_TWO: NavItem[] = [
       </svg>
     ),
   },
+  {
+    href: "/manasik-haji",
+    label: "Manasik Haji",
+    tooltip: "Manasik Haji — panduan doa berurutan, audio, pengulangan & kuis",
+    activeClass: "bg-emerald-50 text-[#0f766e] border-emerald-200 shadow-sm",
+    idleClass:
+      "text-stone-700 border-transparent hover:bg-emerald-50/70 hover:text-[#0f766e]",
+    iconColor: "#0f766e",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110"
+        aria-hidden="true"
+      >
+        <path d="M4 7l8-4 8 4v10l-8 4-8-4V7z" />
+        <path d="M4 7l8 4 8-4" />
+        <path d="M12 11v10" />
+      </svg>
+    ),
+  },
 ];
 
 function NavLinkPill({

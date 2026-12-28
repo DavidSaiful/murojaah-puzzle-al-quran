@@ -136,6 +136,36 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      <section className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-white to-emerald-50 p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+                Manasik Haji
+              </span>
+              <span className="text-xs font-medium text-emerald-700">
+                12 Doa Berurutan &amp; Pengulangan
+              </span>
+            </div>
+            <h2 className="text-lg font-bold text-stone-900 sm:text-xl">
+              Latihan Doa Manasik Haji
+            </h2>
+            <p className="max-w-2xl text-sm text-stone-600">
+              Pelajari doa ihram, talbiyah, tawaf, sa&apos;i, wukuf, hingga
+              tahallul lengkap dengan teks Arab, latin, arti, audio, serta kuis.
+            </p>
+          </div>
+
+          <Link
+            href="/manasik-haji"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-2"
+          >
+            <span>Mulai Manasik Haji</span>
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+      </section>
+
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-stone-800">
