@@ -4,11 +4,11 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
 import {
   claimAudioFocus,
-  getSpeechRate,
   getStoredPlaybackSpeed,
   type PlaybackSpeed,
   releaseAudioFocus,
   saveStoredPlaybackSpeed,
+  speakWithVoiceFallback,
 } from "@/lib/audioManager";
 import { evaluateRecitation, RecitationEvaluation } from "@/lib/tilawah";
 
@@ -45,6 +45,13 @@ export default function DoaHajiCard({
     getStoredPlaybackSpeed()
   );
   const isSpeakingRef = useRef(false);
+  const speechCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }, []);
 
   // Local MediaRecorder
   const [isRecording, setIsRecording] = useState(false);
@@ -63,6 +70,8 @@ export default function DoaHajiCard({
 
   const stopAudio = useCallback(() => {
     isSpeakingRef.current = false;
+    speechCleanupRef.current?.();
+    speechCleanupRef.current = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -71,6 +80,7 @@ export default function DoaHajiCard({
       audioRef.current.currentTime = 0;
     }
     setIsPlaying(false);
+    setAudioNotice(null);
   }, []);
 
   useEffect(() => {
@@ -107,52 +117,32 @@ export default function DoaHajiCard({
     };
   }, [stopAudio]);
 
-  const playWithSpeechSynthesis = (
-    speed: PlaybackSpeed = playbackSpeed,
-    lang: "ar-SA" | "id-ID" = "ar-SA"
-  ) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setAudioNotice("Audio tidak tersedia di perangkat ini.");
-      setIsPlaying(false);
-      releaseAudioFocus(stopAudio);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const text =
-      lang === "ar-SA" ? doa.teksArab : `${doa.teksLatin}. ${doa.arti}`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = getSpeechRate(speed);
-    utterance.onstart = () => {
-      isSpeakingRef.current = true;
-      setIsPlaying(true);
-    };
-    utterance.onend = () => {
-      isSpeakingRef.current = false;
-      setIsPlaying(false);
-      releaseAudioFocus(stopAudio);
-    };
-    utterance.onerror = () => {
-      if (lang === "ar-SA" && doa.teksLatin) {
-        playWithSpeechSynthesis(speed, "id-ID");
-        return;
-      }
-      isSpeakingRef.current = false;
-      setIsPlaying(false);
-      releaseAudioFocus(stopAudio);
-      setAudioNotice("Audio tidak tersedia.");
-    };
-
-    isSpeakingRef.current = true;
-    setIsPlaying(true);
-    setAudioNotice(
-      lang === "id-ID" ? "Menggunakan suara pembacaan Latin/Arti (id-ID)." : null
-    );
-    window.speechSynthesis.speak(utterance);
+  const playWithSpeechSynthesis = (speed: PlaybackSpeed = playbackSpeed) => {
+    speechCleanupRef.current?.();
+    speechCleanupRef.current = speakWithVoiceFallback({
+      teksArab: doa.teksArab,
+      teksLatin: `${doa.teksLatin}. ${doa.arti}`,
+      speed,
+      onStatus: (status) => setAudioNotice(status),
+      onStart: () => {
+        isSpeakingRef.current = true;
+        setIsPlaying(true);
+      },
+      onEnd: () => {
+        isSpeakingRef.current = false;
+        setIsPlaying(false);
+        releaseAudioFocus(stopAudio);
+      },
+      onError: (msg) => {
+        isSpeakingRef.current = false;
+        setIsPlaying(false);
+        setAudioNotice(msg);
+        releaseAudioFocus(stopAudio);
+      },
+    });
   };
 
-  const handleToggleAudio = async () => {
+  const handleToggleAudio = () => {
     if (isPlaying) {
       stopAudio();
       releaseAudioFocus(stopAudio);
@@ -164,16 +154,14 @@ export default function DoaHajiCard({
 
     if (doa.audioUrl && doa.audioUrl.trim().length > 0 && audioRef.current) {
       const audio = audioRef.current;
-      try {
-        audio.playbackRate = playbackSpeed;
-        await audio.play();
-        setIsPlaying(true);
-        return;
-      } catch {
+      audio.playbackRate = playbackSpeed;
+      setIsPlaying(true);
+      setAudioNotice("Memutar...");
+      audio.play().catch(() => {
         setIsPlaying(false);
         playWithSpeechSynthesis(playbackSpeed);
-        return;
-      }
+      });
+      return;
     }
 
     playWithSpeechSynthesis(playbackSpeed);
@@ -340,7 +328,7 @@ export default function DoaHajiCard({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => void handleToggleAudio()}
+          onClick={handleToggleAudio}
           className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100"
         >
           {isPlaying ? "❚❚ Jeda Audio" : "▶ Putar Audio"}

@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
 import {
   claimAudioFocus,
-  getSpeechRate,
   getStoredPlaybackSpeed,
   type PlaybackSpeed,
   releaseAudioFocus,
   saveStoredPlaybackSpeed,
+  speakWithVoiceFallback,
 } from "@/lib/audioManager";
 
 export interface SholatStep {
@@ -118,9 +118,18 @@ export default function SholatStepCard({
   );
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isSpeakingRef = useRef(false);
+  const speechCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }, []);
 
   const stopAudio = useCallback(() => {
     isSpeakingRef.current = false;
+    speechCleanupRef.current?.();
+    speechCleanupRef.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -130,59 +139,41 @@ export default function SholatStepCard({
       window.speechSynthesis.cancel();
     }
     setIsPlaying(false);
+    setAudioNotice(null);
   }, []);
 
   useEffect(() => {
     stopAudio();
     releaseAudioFocus(stopAudio);
-    setAudioNotice(null);
     return () => {
       stopAudio();
       releaseAudioFocus(stopAudio);
     };
   }, [step.id, stopAudio]);
 
-  const playWithSpeechSynthesis = (
-    speed: PlaybackSpeed = playbackSpeed,
-    lang: "ar-SA" | "id-ID" = "ar-SA"
-  ) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setAudioNotice("Audio tidak tersedia di perangkat ini.");
-      setIsPlaying(false);
-      releaseAudioFocus(stopAudio);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const textToSpeak =
-      lang === "ar-SA"
-        ? step.teksArab.replace(/۝/g, " ")
-        : `${step.teksLatin}. ${step.arti}`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.lang = lang;
-    utterance.rate = getSpeechRate(speed);
-    utterance.onend = () => {
-      isSpeakingRef.current = false;
-      setIsPlaying(false);
-      releaseAudioFocus(stopAudio);
-    };
-    utterance.onerror = () => {
-      if (lang === "ar-SA" && step.teksLatin) {
-        playWithSpeechSynthesis(speed, "id-ID");
-        return;
-      }
-      isSpeakingRef.current = false;
-      setIsPlaying(false);
-      releaseAudioFocus(stopAudio);
-      setAudioNotice("Audio tidak tersedia.");
-    };
-
-    isSpeakingRef.current = true;
-    setIsPlaying(true);
-    setAudioNotice(
-      lang === "id-ID" ? "Menggunakan suara pembacaan Latin/Arti (id-ID)." : null
-    );
-    window.speechSynthesis.speak(utterance);
+  const playWithSpeechSynthesis = (speed: PlaybackSpeed = playbackSpeed) => {
+    speechCleanupRef.current?.();
+    speechCleanupRef.current = speakWithVoiceFallback({
+      teksArab: step.teksArab,
+      teksLatin: `${step.teksLatin}. ${step.arti}`,
+      speed,
+      onStatus: (status) => setAudioNotice(status),
+      onStart: () => {
+        isSpeakingRef.current = true;
+        setIsPlaying(true);
+      },
+      onEnd: () => {
+        isSpeakingRef.current = false;
+        setIsPlaying(false);
+        releaseAudioFocus(stopAudio);
+      },
+      onError: (msg) => {
+        isSpeakingRef.current = false;
+        setIsPlaying(false);
+        setAudioNotice(msg);
+        releaseAudioFocus(stopAudio);
+      },
+    });
   };
 
   const handleToggleAudio = () => {
@@ -200,8 +191,10 @@ export default function SholatStepCard({
       audio.playbackRate = playbackSpeed;
       audioRef.current = audio;
       setIsPlaying(true);
+      setAudioNotice("Memutar...");
       audio.onended = () => {
         setIsPlaying(false);
+        setAudioNotice(null);
         audioRef.current = null;
         releaseAudioFocus(stopAudio);
       };

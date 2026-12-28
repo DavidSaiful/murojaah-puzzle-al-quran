@@ -7,11 +7,11 @@ import DoaHajiCard, { type DoaHajiItem } from "@/components/DoaHajiCard";
 import PlaybackSpeedControl from "@/components/PlaybackSpeedControl";
 import {
   claimAudioFocus,
-  getSpeechRate,
   getStoredPlaybackSpeed,
   type PlaybackSpeed,
   releaseAudioFocus,
   saveStoredPlaybackSpeed,
+  speakWithVoiceFallback,
 } from "@/lib/audioManager";
 
 type Mode = "panduan" | "mandiri" | "kuis";
@@ -91,8 +91,15 @@ export default function ManasikHajiPage() {
 
   const rangePlayingRef = useRef(false);
   const rangeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const rangeSpeechCleanupRef = useRef<(() => void) | null>(null);
   const rangeSpeedRef = useRef<PlaybackSpeed>(rangeSpeed);
   rangeSpeedRef.current = rangeSpeed;
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -127,6 +134,8 @@ export default function ManasikHajiPage() {
 
   const stopRangePlayer = useCallback(() => {
     rangePlayingRef.current = false;
+    rangeSpeechCleanupRef.current?.();
+    rangeSpeechCleanupRef.current = null;
     setIsRangePlaying(false);
     setRangeActivePos(0);
     setCurrentRepeat(1);
@@ -146,11 +155,7 @@ export default function ManasikHajiPage() {
     };
   }, [stopRangePlayer]);
 
-  const speakOrPlayItem = (
-    pos: number,
-    loopNum: number,
-    lang: "ar-SA" | "id-ID" = "ar-SA"
-  ) => {
+  const speakOrPlayItem = (pos: number, loopNum: number) => {
     if (!rangePlayingRef.current) return;
     const doa = rangeItems[pos];
     if (!doa) return;
@@ -165,46 +170,39 @@ export default function ManasikHajiPage() {
       } else if (repeatTarget === "loop" || loopNum < repeatTarget) {
         speakOrPlayItem(0, loopNum + 1);
       } else {
+        setRangeAudioNotice(null);
         stopRangePlayer();
       }
     };
 
-    const speakItem = (targetLang: "ar-SA" | "id-ID") => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const text =
-          targetLang === "ar-SA"
-            ? doa.teksArab
-            : `${doa.teksLatin}. ${doa.arti}`;
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = targetLang;
-        utterance.rate = getSpeechRate(rangeSpeedRef.current);
-        utterance.onend = advanceNext;
-        utterance.onerror = () => {
-          if (targetLang === "ar-SA" && doa.teksLatin) {
-            speakItem("id-ID");
-            return;
-          }
-          setRangeAudioNotice("Audio tidak tersedia.");
+    const speakItem = () => {
+      rangeSpeechCleanupRef.current?.();
+      rangeSpeechCleanupRef.current = speakWithVoiceFallback({
+        teksArab: doa.teksArab,
+        teksLatin: `${doa.teksLatin}. ${doa.arti}`,
+        speed: rangeSpeedRef.current,
+        isCancelled: () => !rangePlayingRef.current,
+        onStatus: (status) => setRangeAudioNotice(status),
+        onStart: () => {},
+        onEnd: advanceNext,
+        onError: (msg) => {
+          setRangeAudioNotice(msg);
           stopRangePlayer();
-        };
-        window.speechSynthesis.speak(utterance);
-      } else {
-        setRangeAudioNotice("Audio tidak tersedia di perangkat ini.");
-        stopRangePlayer();
-      }
+        },
+      });
     };
 
-    if (doa.audioUrl && rangeAudioRef.current) {
+    if (doa.audioUrl && doa.audioUrl.trim().length > 0 && rangeAudioRef.current) {
+      setRangeAudioNotice("Memutar...");
       rangeAudioRef.current.src = doa.audioUrl;
       rangeAudioRef.current.playbackRate = rangeSpeedRef.current;
       rangeAudioRef.current.onended = advanceNext;
-      rangeAudioRef.current.onerror = () => speakItem(lang);
-      rangeAudioRef.current.play().catch(() => speakItem(lang));
+      rangeAudioRef.current.onerror = speakItem;
+      rangeAudioRef.current.play().catch(speakItem);
       return;
     }
 
-    speakItem(lang);
+    speakItem();
   };
 
   const handleStartRangePlay = () => {

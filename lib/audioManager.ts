@@ -73,3 +73,170 @@ export function saveStoredPlaybackSpeed(speed: PlaybackSpeed): void {
     // Ignore storage errors
   }
 }
+
+export interface SpeechFallbackOptions {
+  teksArab: string;
+  teksLatin: string;
+  speed: PlaybackSpeed;
+  onStatus: (status: string | null) => void;
+  onStart: () => void;
+  onEnd: () => void;
+  onError: (message: string) => void;
+  isCancelled?: () => boolean;
+}
+
+function pickVoiceAndPayload(
+  voices: SpeechSynthesisVoice[],
+  teksArab: string,
+  teksLatin: string
+): { lang: string; text: string; voice: SpeechSynthesisVoice | null } | null {
+  const arVoice = voices.find((v) => v.lang.toLowerCase().startsWith("ar"));
+  if (arVoice) {
+    return {
+      lang: arVoice.lang || "ar-SA",
+      text: teksArab.replace(/۝/g, " "),
+      voice: arVoice,
+    };
+  }
+
+  const idVoice = voices.find((v) => v.lang.toLowerCase().startsWith("id"));
+  if (idVoice) {
+    return {
+      lang: idVoice.lang || "id-ID",
+      text: teksLatin,
+      voice: idVoice,
+    };
+  }
+
+  const enVoice = voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+  if (enVoice) {
+    return {
+      lang: enVoice.lang || "en-US",
+      text: teksLatin,
+      voice: enVoice,
+    };
+  }
+
+  return null;
+}
+
+/**
+ * Speaks text synchronously inside a click handler when voices are ready,
+ * or waits up to 5 x 300ms / voiceschanged if getVoices() is initially empty.
+ * Returns a cleanup function that cancels any pending retry timer.
+ */
+export function speakWithVoiceFallback(
+  options: SpeechFallbackOptions
+): () => void {
+  const {
+    teksArab,
+    teksLatin,
+    speed,
+    onStatus,
+    onStart,
+    onEnd,
+    onError,
+    isCancelled,
+  } = options;
+
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    onError("Audio tidak tersedia");
+    return () => {};
+  }
+
+  const synth = window.speechSynthesis;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let cleanedUp = false;
+
+  const cleanup = () => {
+    cleanedUp = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    synth.onvoiceschanged = null;
+  };
+
+  const runSpeak = (voices: SpeechSynthesisVoice[]) => {
+    if (cleanedUp || isCancelled?.()) return;
+
+    const picked = pickVoiceAndPayload(voices, teksArab, teksLatin);
+    if (!picked) {
+      onError("Voice tidak ditemukan");
+      return;
+    }
+
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(picked.text);
+    utterance.lang = picked.lang;
+    if (picked.voice) {
+      utterance.voice = picked.voice;
+    }
+    utterance.rate = getSpeechRate(speed);
+
+    utterance.onstart = () => {
+      if (cleanedUp || isCancelled?.()) return;
+      onStatus("Memutar...");
+      onStart();
+    };
+    utterance.onend = () => {
+      if (cleanedUp || isCancelled?.()) return;
+      onStatus(null);
+      onEnd();
+    };
+    utterance.onerror = () => {
+      if (cleanedUp || isCancelled?.()) return;
+      onError("Audio tidak tersedia");
+    };
+
+    onStatus("Memutar...");
+    onStart();
+    synth.speak(utterance);
+  };
+
+  // Clear queue synchronously before checking voices / speaking
+  synth.cancel();
+  const initialVoices = synth.getVoices();
+
+  if (initialVoices.length > 0) {
+    // Call speak() synchronously inside the user click handler
+    runSpeak(initialVoices);
+    return cleanup;
+  }
+
+  // Voices not yet populated: retry every 300ms up to 5 times, or via voiceschanged
+  let attempts = 0;
+  const maxAttempts = 5;
+
+  const tryLoadVoices = () => {
+    if (cleanedUp || isCancelled?.()) {
+      cleanup();
+      return;
+    }
+    const loaded = synth.getVoices();
+    if (loaded.length > 0) {
+      cleanup();
+      runSpeak(loaded);
+      return;
+    }
+    attempts += 1;
+    if (attempts >= maxAttempts) {
+      cleanup();
+      onError("Voice tidak ditemukan");
+      return;
+    }
+    retryTimer = setTimeout(tryLoadVoices, 300);
+  };
+
+  onStatus("Memutar...");
+  synth.onvoiceschanged = () => {
+    const loaded = synth.getVoices();
+    if (loaded.length > 0) {
+      cleanup();
+      runSpeak(loaded);
+    }
+  };
+  retryTimer = setTimeout(tryLoadVoices, 300);
+
+  return cleanup;
+}
