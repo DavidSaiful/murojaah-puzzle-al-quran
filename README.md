@@ -57,3 +57,9 @@ Karena filesystem serverless Vercel bersifat *read-only*, penyimpanan token meng
    - `GOOGLE_DRIVE_FOLDER_ID`
    - `GOOGLE_REFRESH_TOKEN=<refresh_token_dari_.tokens.json>`
 4. Redeploy proyek di Vercel.
+
+## Audio Lagu Islami (Fitur Bonus)
+
+File audio untuk halaman `/bonus` diletakkan di folder `public/audio/lagu/` dengan ketentuan:
+- Format file: `.mp3` atau `.mpeg`
+- Penamaan file: gunakan format *slug* huruf kecil tanpa spasi (misalnya `ya-habibal-qalbi.mp3`, `deen-assalam.mp3`) sesuai nilai `audioUrl` pada `data/lagu-islami.json`.

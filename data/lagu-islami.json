@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ya-habibal-qalbi",
+    "judul": "Ya Habibal Qalbi",
+    "artis": "Sabyan Gambus",
+    "kategori": "Sholawat",
+    "audioUrl": "/audio/lagu/ya-habibal-qalbi.mp3",
+    "lirik": "Ya habibal qalbi ya khoirol baroyah\nYalijitta bil haqqi rosulal hidayah\nYa rosulallah ya habiballah\nYaumal wiladah kalbidayah lilhidayah",
+    "keterangan": "Sholawat populer penuh kerinduan kepada Rasulullah ﷺ sebagai pembawa petunjuk dan cahaya kebenaran."
+  },
+  {
+    "id": "deen-assalam",
+    "judul": "Deen Assalam",
+    "artis": "Sabyan Gambus",
+    "kategori": "Nasyid",
+    "audioUrl": "/audio/lagu/deen-assalam.mp3",
+    "lirik": "Kalla hadzil ard matakfi masahah\nLau na'isibila samahah\nWanta'ayasna bihab\nLau tadiqil ardi naskan kalla qalb",
+    "keterangan": "Nasyid tentang Islam sebagai agama perdamaian, kasih sayang, dan toleransi antarsesama."
+  },
+  {
+    "id": "rohman-ya-rohman",
+    "judul": "Rohman Ya Rohman",
+    "artis": "Mishary Rashid Alafasy",
+    "kategori": "Nasyid",
+    "audioUrl": "/audio/lagu/rohman-ya-rohman.mp3",
+    "lirik": "Rohman ya Rohman sa'idni ya Rohman\nIsyroh shodri Qur'an imla qolbi Qur'an\nWasqi hayati Qur'an",
+    "keterangan": "Munajat indah memohon kepada Allah Yang Maha Pengasih agar hati dilapangkan dan kehidupan diterangi Al-Quran."
+  },
+  {
+    "id": "tombo-ati",
+    "judul": "Tombo Ati",
+    "artis": "Opick",
+    "kategori": "Religi Nusantara",
+    "audioUrl": "/audio/lagu/tombo-ati.mp3",
+    "lirik": "Tombo ati iku lima perkarane\nKaping pisan maca Qur'an lan maknane\nKaping pindho sholat wengi lakonono\nKaping telu wong kang sholeh kumpulono\nKaping papat kudu weteng ingkang luwe\nKaping lima dzikir wengi ingkang suwe",
+    "keterangan": "Syair klasik Sunan Bonang tentang lima penawar hati: membaca Al-Quran beserta maknanya, sholat malam, berkumpul dengan orang saleh, berpuasa, dan berdzikir di malam hari."
+  },
+  {
+    "id": "rahmatun-lil-alameen",
+    "judul": "Rahmatun Lil'Alameen",
+    "artis": "Maher Zain",
+    "kategori": "Nasyid",
+    "audioUrl": "/audio/lagu/rahmatun-lil-alameen.mp3",
+    "lirik": "Ya man shollaita bikullil anbiya'\nYa man fi qolbika rohmatun linnas\nYa man allafta quluban bil Islam\nYa habibi ya syafi'i ya Rosulallah",
+    "keterangan": "Lagu pujian yang menggambarkan akhlak mulia Nabi Muhammad ﷺ sebagai rahmat bagi seluruh alam."
+  },
+  {
+    "id": "ya-nabi-salam-alaika",
+    "judul": "Ya Nabi Salam 'Alaika",
+    "artis": "Maher Zain",
+    "kategori": "Sholawat",
+    "audioUrl": "/audio/lagu/ya-nabi-salam-alaika.mp3",
+    "lirik": "Ya Nabi salam 'alaika\nYa Rosul salam 'alaika\nYa Habib salam 'alaika\nSholawatullah 'alaika",
+    "keterangan": "Ungkapan salam dan sholawat penuh ketenangan yang mengingatkan pada keagungan dan kasih sayang Rasulullah ﷺ."
+  }
+]

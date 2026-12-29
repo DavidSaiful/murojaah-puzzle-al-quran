@@ -167,6 +167,36 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50 p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                Bonus
+              </span>
+              <span className="text-xs font-medium text-teal-700">
+                Sholawat, Nasyid &amp; Religi
+              </span>
+            </div>
+            <h2 className="text-lg font-bold text-stone-900 sm:text-xl">
+              Bonus: Lagu Islami
+            </h2>
+            <p className="max-w-2xl text-sm text-stone-600">
+              Dengarkan kumpulan lagu islami, sholawat, dan nasyid pilihan
+              lengkap dengan lirik, kontrol kecepatan, dan pengulangan.
+            </p>
+          </div>
+
+          <Link
+            href="/bonus"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
+          >
+            <span>Buka Lagu Islami</span>
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+      </section>
+
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-stone-800">
