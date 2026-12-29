@@ -1,5 +1,13 @@
 [
   {
+    "id": "lagu-haji",
+    "judul": "Lagu Haji",
+    "artis": "Unknown",
+    "kategori": "Religi",
+    "audioUrl": "/audio/lagu/lagu-haji.mp3",
+    "keterangan": "Kumpulan lagu/audio manasik haji."
+  },
+  {
     "id": "ya-habibal-qalbi",
     "judul": "Ya Habibal Qalbi",
     "artis": "Sabyan Gambus",
